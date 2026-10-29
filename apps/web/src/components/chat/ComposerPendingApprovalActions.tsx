@@ -95,6 +95,7 @@ export const ComposerPendingApprovalActions = memo(function ComposerPendingAppro
               {...buttonProps}
               size="xs"
               variant={option.decision === "accept" ? "default" : "outline"}
+              data-approval-decision={option.decision}
             >
               {content}
             </Button>
@@ -113,7 +114,12 @@ export const ComposerPendingApprovalActions = memo(function ComposerPendingAppro
               presentation === "inline" ? (
                 <InlineButton tone="muted" aria-label={gt("More approval options")} />
               ) : (
-                <Button size="icon-xs" variant="outline" aria-label={gt("More approval options")} />
+                <Button
+                  size="icon-xs"
+                  variant="outline"
+                  data-approval-more
+                  aria-label={gt("More approval options")}
+                />
               )
             }
           >

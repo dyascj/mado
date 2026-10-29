@@ -563,7 +563,7 @@ function QueuedMessage(props: {
                     type="button"
                     aria-label={gt("Preview {name}", { name: thumbnail.name })}
                     disabled={!thumbnail.previewUrl}
-                    className="size-8 overflow-hidden rounded-md border border-border/70 bg-background enabled:cursor-zoom-in"
+                    className="size-8 overflow-hidden rounded-md border border-foreground/10 bg-foreground/5 enabled:cursor-zoom-in"
                     onPointerDown={(event) => event.preventDefault()}
                     onClick={() => {
                       const preview = buildExpandedImagePreview(props.thumbnails, thumbnail.id);
@@ -577,7 +577,10 @@ function QueuedMessage(props: {
                         className="size-full object-cover"
                       />
                     ) : (
-                      <span aria-label={thumbnail.name} className="block size-full bg-muted/60" />
+                      <span
+                        aria-label={thumbnail.name}
+                        className="block size-full bg-foreground/10"
+                      />
                     )}
                   </button>
                 ))}

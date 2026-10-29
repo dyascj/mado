@@ -291,8 +291,7 @@ export function renderGhosttySnapshot(options: {
   if (forceFull) {
     context.save();
     context.resetTransform();
-    context.fillStyle = cssColor(snapshot.background);
-    context.fillRect(0, 0, context.canvas.width, context.canvas.height);
+    context.clearRect(0, 0, context.canvas.width, context.canvas.height);
     context.restore();
   }
 
@@ -303,8 +302,8 @@ export function renderGhosttySnapshot(options: {
     const top = rowTop(rowIndex);
     const height = rowTop(rowIndex + 1) - top;
 
-    context.fillStyle = cssColor(snapshot.background);
-    context.fillRect(0, top, rowWidth, height);
+    // Default-background cells stay clear; the mount paints that color.
+    context.clearRect(0, top, rowWidth, height);
 
     let backgroundStart = 0;
     while (backgroundStart < row.cells.length) {

@@ -11,6 +11,7 @@ import {
 import { canSnooze, effectiveSnoozed } from "@t3tools/client-runtime/state/thread-settled";
 import {
   AuthOrchestrationOperateScope,
+  type ContextMenuItem,
   type ScopedThreadRef,
   type ThreadId,
   type ContextMenuSource,
@@ -64,15 +65,28 @@ function failureToast(title: string, error: unknown) {
   );
 }
 
+type MenuTarget = {
+  readonly threadRef: ScopedThreadRef;
+  readonly projectCwd: string | null;
+  readonly canShareWithGuest?: boolean;
+};
+
 export function useThreadActionMenu(input: {
   readonly threadRef: ScopedThreadRef | null;
   readonly projectCwd: string | null;
   /** Omitted where no inline title editor is rendered; the rename item is then disabled. */
-  readonly onStartRename?: (() => void) | undefined;
+  readonly onStartRename?: ((threadRef: ScopedThreadRef) => void) | undefined;
   readonly onFind?: ((threadRef: ScopedThreadRef) => void) | undefined;
-  readonly canShareWithGuest: boolean;
+  /** For the hook's own thread; a menu opened for another target passes its own. */
+  readonly canShareWithGuest?: boolean;
 }) {
-  const { threadRef, projectCwd, onStartRename, onFind, canShareWithGuest } = input;
+  const {
+    threadRef: hookThreadRef,
+    projectCwd: hookProjectCwd,
+    onStartRename,
+    onFind,
+    canShareWithGuest: hookCanShareWithGuest = false,
+  } = input;
   const router = useRouter();
   const projects = useProjects();
   const primaryEnvironmentId = usePrimaryEnvironmentId();
@@ -117,8 +131,13 @@ export function useThreadActionMenu(input: {
     onError: (error) => failureToast(m(msg("Failed to copy thread ID")), error),
   });
 
-  /** The thread's menu as of now, and a runner for its actions. Null until the thread loads. */
-  const readMenu = () => {
+  /**
+   * The thread's menu as of now, and a runner for its actions. Null until the thread loads.
+   * A target menus another thread than the hook's (a tab's thread).
+   */
+  const readMenu = (target?: MenuTarget) => {
+    const threadRef = target?.threadRef ?? hookThreadRef;
+    const projectCwd = target ? target.projectCwd : hookProjectCwd;
     if (threadRef === null) return null;
     const thread = readThreadShell(threadRef);
     if (!thread) return null;
@@ -150,7 +169,7 @@ export function useThreadActionMenu(input: {
       hasCompletedRun: thread.latestRun?.completedAt != null,
       supports,
       snoozePresets,
-      canShareWithGuest,
+      canShareWithGuest: target ? (target.canShareWithGuest ?? false) : hookCanShareWithGuest,
       canTurnIntoProject: canTurnThreadIntoProject(threadRef),
     });
     const run = async (action: ThreadActionMenuId) => {
@@ -254,7 +273,7 @@ export function useThreadActionMenu(input: {
           );
           return;
         case "rename":
-          onStartRename?.();
+          onStartRename?.(threadRef);
           return;
         case "regenerate-title": {
           if (isRegeneratingTitle) return;
@@ -371,11 +390,19 @@ export function useThreadActionMenu(input: {
     return { items, run };
   };
 
-  const openMenu = (position: { x: number; y: number }, source?: ContextMenuSource) => {
+  const openMenu = (
+    position: { x: number; y: number },
+    /** Another thread than the hook's, plus items of the caller's own (a tab's close actions). */
+    target?: MenuTarget & {
+      readonly extraItems?: ReadonlyArray<ContextMenuItem>;
+      readonly onExtra?: (id: string) => void;
+      readonly source?: ContextMenuSource;
+    },
+  ) => {
     void (async () => {
       const api = readLocalApi();
-      if (!api || threadRef === null) return;
-      const menu = readMenu();
+      if (!api || (target?.threadRef ?? hookThreadRef) === null) return;
+      const menu = readMenu(target);
       if (!menu) {
         failureToast(
           m(msg("Thread actions unavailable")),
@@ -383,9 +410,25 @@ export function useThreadActionMenu(input: {
         );
         return;
       }
-      const clicked = await settlePromise(() => api.contextMenu.show(menu.items, position, source));
+      const extraItems = target?.extraItems ?? [];
+      const clicked = await settlePromise(() =>
+        api.contextMenu.show<string>(
+          [
+            ...menu.items,
+            ...extraItems.map((item, index) =>
+              index === 0 ? { ...item, separatorBefore: true } : item,
+            ),
+          ],
+          position,
+          target?.source,
+        ),
+      );
       if (clicked._tag === "Failure" || clicked.value === null) return;
-      await menu.run(clicked.value);
+      if (extraItems.some((item) => item.id === clicked.value)) {
+        target?.onExtra?.(clicked.value);
+        return;
+      }
+      await menu.run(clicked.value as ThreadActionMenuId);
     })();
   };
 

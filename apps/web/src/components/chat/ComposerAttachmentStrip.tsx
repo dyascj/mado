@@ -36,6 +36,7 @@ import { AttachmentFilePreview } from "../files/AttachmentFilePreview";
 import { AttachmentImage } from "../media/AttachmentImage";
 import { Button } from "../ui/button";
 import { Dialog, DialogPopup, DialogTitle } from "../ui/dialog";
+import { ComposerControl } from "./ComposerControl";
 import { ComposerImageThumbnail } from "./ComposerImageThumbnail";
 import { composerFloatingLayerProps } from "./composerEventScope";
 import type { PreparingComposerImage } from "./preparingComposerImages";
@@ -755,10 +756,8 @@ export function ComposerAttachButton({ onOpenPicker }: { readonly onOpenPicker: 
   return (
     <SharedTooltipTrigger
       render={
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
+        <ComposerControl
+          className="size-7 px-0 text-muted-foreground hover:text-foreground sm:size-6.5"
           onPointerDown={(event) => event.preventDefault()}
           onClick={onOpenPicker}
           aria-label={gt("Attach files")}
