@@ -22,7 +22,10 @@ const dialog = (
   />
 );
 
-function frameAndCard() {
+// Mado's dialogs open with a short scale-in animation, and getBoundingClientRect
+// includes that transform, so measure only once it has finished.
+async function frameAndCard() {
+  await Promise.all(document.getAnimations().map((animation) => animation.finished));
   const frame = document.querySelector<HTMLIFrameElement>('[role="dialog"] iframe')!;
   let card = frame.parentElement!;
   while (getComputedStyle(card).overflowY !== "auto") card = card.parentElement!;
@@ -43,7 +46,7 @@ async function reportHeight(frame: HTMLIFrameElement, height: number) {
 it("fits the frame to the page's height and scrolls only the card", async () => {
   await page.viewport(1280, 800);
   await using _screen = await render(dialog);
-  const { frame, card } = frameAndCard();
+  const { frame, card } = await frameAndCard();
   await reportHeight(frame, 300);
   expect(frame.getBoundingClientRect().height).toBe(300);
   expect(card.scrollHeight).toBe(card.clientHeight);
@@ -56,7 +59,7 @@ it("fits the frame to the page's height and scrolls only the card", async () => 
 it("zooms by reflowing the page to the card's width instead of overflowing it", async () => {
   await page.viewport(1280, 800);
   await using _screen = await render(dialog);
-  const { frame, card } = frameAndCard();
+  const { frame, card } = await frameAndCard();
   await reportHeight(frame, 300);
   const contentWidth = frame.getBoundingClientRect().width;
   for (let step = 0; step < 4; step += 1) {

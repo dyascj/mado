@@ -361,6 +361,12 @@ describe("CommandPalette open intents", () => {
       });
     });
     await expect.element(palette).toHaveAttribute("data-palette-mode", "files");
+    // With no project, the file picker has no input, so the dialog restores focus to
+    // itself on the next animation frame. Let that frame run, or under load it lands
+    // after the Escape below and steals focus back from the root input. No element
+    // state marks that frame, so there is nothing for waitFor to poll.
+    // oxlint-disable-next-line t3code/no-frame-waits-in-browser-tests -- the palette's focus restore is scheduled on a frame with no observable state
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
     await userEvent.keyboard("{Escape}");
     await expect.element(palette).toHaveAttribute("data-palette-mode", "command");

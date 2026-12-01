@@ -135,6 +135,9 @@ describe("ExpandedImageDialog", () => {
     const viewport = viewportLocator.element() as HTMLElement;
     const image = screen.getByRole("img", { name: "large.png" }).element() as HTMLElement;
     await vi.waitFor(() => expect(image.style.width).not.toBe(""));
+    // Mado's dialogs open with a short scale-in animation, and getBoundingClientRect
+    // includes that transform, so measure only once it has finished.
+    await Promise.all(document.getAnimations().map((animation) => animation.finished));
     const fitWidth = image.getBoundingClientRect().width;
     const wheels: { ctrlKey: boolean; canceled: boolean }[] = [];
     const recordWheel = (event: WheelEvent) =>
@@ -158,7 +161,12 @@ describe("ExpandedImageDialog", () => {
       await userEvent.keyboard("{/Control}");
     };
 
-    await userEvent.wheel(viewportLocator, { delta: { y: 120 } });
+    // A dispatched wheel, not a real one: Chromium carries a real vertical wheel's unused
+    // delta for about 100ms, so the horizontal pan below would also scroll vertically once
+    // the zoom makes room (against the upstream stylesheet too). The real wheels follow.
+    viewport.dispatchEvent(
+      new WheelEvent("wheel", { deltaY: 120, bubbles: true, cancelable: true }),
+    );
     expect(wheels.at(-1)).toEqual({ ctrlKey: false, canceled: false });
     expect(image.getBoundingClientRect().width).toBe(fitWidth);
 

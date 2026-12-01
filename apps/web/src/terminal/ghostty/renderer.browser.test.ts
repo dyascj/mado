@@ -19,21 +19,27 @@ const blank: GhosttyCell = {
   selected: false,
 };
 
-/** Counts device pixels that are not the terminal background. */
+// Mado leaves default-background cells transparent so the glass shows through, and the
+// mount paints the background color behind the canvas. "Background" here is therefore a
+// cleared (alpha 0) pixel, and colors are read as composited over the white background.
+
+/** Counts device pixels that are not cleared to the transparent terminal background. */
 function pixelsOffBackground(context: CanvasRenderingContext2D): number {
   const { data } = context.getImageData(0, 0, context.canvas.width, context.canvas.height);
   let count = 0;
   for (let index = 0; index < data.length; index += 4) {
-    if (data[index] !== 255 || data[index + 1] !== 255 || data[index + 2] !== 255) count += 1;
+    if (data[index + 3] !== 0) count += 1;
   }
   return count;
 }
 
-/** Whether the device pixel under a CSS pixel position is closer to black than white. */
+/** Whether the device pixel under a CSS pixel position, over the white mount, is closer to black. */
 function isDarkAt(context: CanvasRenderingContext2D, x: number, y: number): boolean {
   const { a, d } = context.getTransform();
   const { data } = context.getImageData(Math.floor(x * a), Math.floor(y * d), 1, 1);
-  return data[0]! < 128 && data[1]! < 128 && data[2]! < 128;
+  const alpha = data[3]! / 255;
+  const overWhite = (channel: number) => channel * alpha + 255 * (1 - alpha);
+  return overWhite(data[0]!) < 128 && overWhite(data[1]!) < 128 && overWhite(data[2]!) < 128;
 }
 
 /** A 40 by 60 CSS pixel canvas drawn at the given device pixel ratio. */

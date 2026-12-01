@@ -150,13 +150,14 @@ it("unassigns a default shortcut and restores its condition when one is assigned
 
       await screen.getByRole("button", { name: "Actions for Sidebar: Toggle" }).click();
       await screen.getByRole("menuitem", { name: "Unassign" }).click();
+      // Mado binds sidebar.toggle to mod+\ by default, leaving mod+b for background.flip.
       expect(mutate).toHaveBeenLastCalledWith({
         environmentId: "env",
         input: {
           command: "sidebar.toggle",
-          key: "mod+b",
+          key: "mod+\\",
           when: "false",
-          replace: { command: "sidebar.toggle", key: "mod+b" },
+          replace: { command: "sidebar.toggle", key: "mod+\\" },
         },
       });
 

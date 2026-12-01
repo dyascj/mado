@@ -404,7 +404,10 @@ describe("MessagesTimeline work rows", () => {
         ]}
       />,
     );
-    await vi.waitFor(() => expect(distanceFromEnd()).toBeLessThan(2));
+    // The follow is a smooth scroll that takes about a second here, upstream too. Mado's
+    // roomier prose (24px lines, 16px paragraph gaps) makes the distance longer, so it
+    // can land just past waitFor's 1s default; allow it time to arrive.
+    await vi.waitFor(() => expect(distanceFromEnd()).toBeLessThan(2), { timeout: 3000 });
   });
 
   it.each(["delegated", "legacy", "missing"] as const)(

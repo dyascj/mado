@@ -1562,7 +1562,7 @@ function OpenCommandPaletteDialog(props: {
     });
   }
 
-  if (activeThread !== null) {
+  if (activeThread) {
     const threadRef = scopeThreadRef(activeThread.environmentId, activeThread.id);
     actionItems.push({
       kind: "action",
@@ -1809,7 +1809,7 @@ function OpenCommandPaletteDialog(props: {
   actionItems.push({
     kind: "action",
     value: "action:home",
-    searchTerms: ["home", "dashboard", "overview", "github", "contributions", "streak"],
+    searchTerms: ["home", "start"],
     title: gt("Go home"),
     icon: <HouseIcon className={ITEM_ICON_CLASS} />,
     run: async () => {
