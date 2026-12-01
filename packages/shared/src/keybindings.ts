@@ -156,6 +156,22 @@ export const DEFAULT_KEYBINDINGS: ReadonlyArray<KeybindingRule> = [
   { key: "mod+shift+2", command: "usage.period.week", when: "usagePageOpen" },
   { key: "mod+shift+3", command: "usage.period.month", when: "usagePageOpen" },
   { key: "mod+shift+4", command: "usage.period.quarter", when: "usagePageOpen" },
+  // Title bar tabs. Listed last so they win where the strip is showing; the
+  // right panel and terminal keep Mod+T, Mod+W and Mod+Shift+T while focused.
+  { key: "mod+t", command: "tab.new", when: "workspaceTabs && !terminalFocus && !rightPanelFocus" },
+  {
+    key: "mod+w",
+    command: "tab.close",
+    when: "workspaceTabs && !terminalFocus && !rightPanelFocus",
+  },
+  { key: "mod+shift+w", command: "tab.closeAll", when: "workspaceTabs && !terminalFocus" },
+  { key: "ctrl+tab", command: "tab.next", when: "workspaceTabs" },
+  { key: "ctrl+shift+tab", command: "tab.previous", when: "workspaceTabs" },
+  {
+    key: "mod+shift+t",
+    command: "tab.reopenClosed",
+    when: "workspaceTabs && !terminalFocus && !rightPanelFocus",
+  },
 ];
 
 function normalizeKeyToken(token: string): string {

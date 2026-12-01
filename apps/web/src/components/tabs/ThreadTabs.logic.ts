@@ -1,7 +1,7 @@
 /*
- * Pure rules behind the title bar tabs. Order and motion follow MonoCode's tab
- * strip: tabs keep the place you gave them, new ones join at the end, and a
- * closing tab holds its slot while it folds away.
+ * Pure rules behind the title bar tabs. Tabs are a working set you open and
+ * close yourself: they keep the place you gave them, new ones join at the end,
+ * pinned ones sit first, and a closing tab holds its slot while it folds away.
  */
 
 /** Saved order first, then tabs it has not seen yet, in their default order. */
@@ -23,36 +23,6 @@ export function applyVisibleOrder(saved: readonly string[], visible: readonly st
   const visibleSet = new Set(visible);
   let next = 0;
   return saved.map((key) => (visibleSet.has(key) ? visible[next++]! : key));
-}
-
-/**
- * The saved order with newly seen tabs added: a draft that became a thread
- * hands the thread its slot, anything else joins the end. Stale keys drop out,
- * oldest first, once the order passes `limit`. Returns `saved` itself when
- * nothing is new, so a caller can update it during render and settle.
- */
-export function withNewTabKeys(
-  saved: readonly string[],
-  present: readonly string[],
-  promotedFrom: ReadonlyMap<string, string>,
-  limit: number,
-): readonly string[] {
-  const savedSet = new Set(saved);
-  const unseen = present.filter((key) => !savedSet.has(key));
-  if (unseen.length === 0) return saved;
-  let next = [...saved];
-  for (const key of unseen) {
-    const draftAt = next.indexOf(promotedFrom.get(key) ?? "");
-    if (draftAt >= 0) next[draftAt] = key;
-    else next.push(key);
-  }
-  const presentSet = new Set(present);
-  while (next.length > limit) {
-    const stale = next.findIndex((key) => !presentSet.has(key));
-    if (stale < 0) break;
-    next = next.filter((_, index) => index !== stale);
-  }
-  return next;
 }
 
 export function moveItem<T>(items: readonly T[], from: number, to: number): T[] {
@@ -94,17 +64,110 @@ export function neighborKey(keys: readonly string[], closing: string): string | 
   return keys[index - 1] ?? keys[index + 1] ?? null;
 }
 
-/** The tabs a "Close others / to the right / to the left" action takes. */
+/** The tabs a "Close others / to the right / to the left / all" action takes. Pinned tabs stay. */
 export function tabsToClose(
   keys: readonly string[],
-  key: string,
-  side: "others" | "left" | "right",
+  key: string | null,
+  side: "others" | "left" | "right" | "all",
+  pinned: ReadonlySet<string> = new Set(),
 ): string[] {
-  const index = keys.indexOf(key);
+  const index = key === null ? -1 : keys.indexOf(key);
+  const unpinned = (list: readonly string[]) => list.filter((candidate) => !pinned.has(candidate));
+  if (side === "all") return unpinned(keys);
   if (index < 0) return [];
-  if (side === "left") return keys.slice(0, index);
-  if (side === "right") return keys.slice(index + 1);
-  return keys.filter((candidate) => candidate !== key);
+  if (side === "left") return unpinned(keys.slice(0, index));
+  if (side === "right") return unpinned(keys.slice(index + 1));
+  return unpinned(keys.filter((candidate) => candidate !== key));
+}
+
+/** Pinned tabs first, each group keeping its own order. */
+export function pinnedFirst(keys: readonly string[], pinned: ReadonlySet<string>): string[] {
+  return [...keys.filter((key) => pinned.has(key)), ...keys.filter((key) => !pinned.has(key))];
+}
+
+/** Strip position for Mod+1..9: 1-8 take that tab, 9 always takes the last one. */
+export function tabForJump(keys: readonly string[], jumpIndex: number): string | null {
+  if (keys.length === 0) return null;
+  if (jumpIndex >= 8) return keys[keys.length - 1]!;
+  return keys[jumpIndex] ?? null;
+}
+
+/** The next or previous tab in strip order, wrapping at the ends. */
+export function adjacentTab(
+  keys: readonly string[],
+  current: string | null,
+  direction: 1 | -1,
+): string | null {
+  if (keys.length === 0) return null;
+  const index = current === null ? -1 : keys.indexOf(current);
+  if (index === -1) return direction === 1 ? keys[0]! : keys[keys.length - 1]!;
+  return keys[(index + direction + keys.length) % keys.length]!;
+}
+
+/*
+ * Back and forward walk the tabs you actually visited, like a browser: a
+ * visit after going back drops the forward entries, and closed tabs leave
+ * the history.
+ */
+export interface TabHistory {
+  readonly entries: readonly string[];
+  readonly index: number;
+}
+
+export const EMPTY_TAB_HISTORY: TabHistory = { entries: [], index: -1 };
+const TAB_HISTORY_LIMIT = 50;
+
+export function visitTab(history: TabHistory, key: string): TabHistory {
+  if (history.entries[history.index] === key) return history;
+  const entries = [...history.entries.slice(0, history.index + 1), key].slice(-TAB_HISTORY_LIMIT);
+  return { entries, index: entries.length - 1 };
+}
+
+/** The entry `delta` steps away, or null at either end. */
+export function stepTabHistory(
+  history: TabHistory,
+  delta: 1 | -1,
+): { history: TabHistory; key: string } | null {
+  const index = history.index + delta;
+  const key = history.entries[index];
+  return key === undefined ? null : { history: { ...history, index }, key };
+}
+
+/**
+ * History without the closed tabs. Neighbors that become equal merge, and the
+ * position stays on the entry you were on, or the nearest one before it.
+ */
+export function forgetTabs(history: TabHistory, closed: ReadonlySet<string>): TabHistory {
+  const entries: string[] = [];
+  let index = -1;
+  history.entries.forEach((key, at) => {
+    if (closed.has(key)) return;
+    if (entries[entries.length - 1] !== key) entries.push(key);
+    if (at <= history.index) index = entries.length - 1;
+  });
+  return { entries, index };
+}
+
+/** Replaces a key everywhere it appears, for a draft that became a thread. */
+export function renameTabKey(keys: readonly string[], from: string, to: string): string[] {
+  const renamed = keys.map((key) => (key === from ? to : key));
+  return renamed.filter((key, index) => renamed.indexOf(key) === index);
+}
+
+/**
+ * Consecutive tabs from the same project form a run. Each run with more than
+ * one project in the strip gets a group chip in front of it.
+ */
+export function projectRuns<T extends { readonly key: string; readonly projectKey: string }>(
+  items: readonly T[],
+): Array<{ readonly projectKey: string; readonly items: T[] }> {
+  const runs: Array<{ projectKey: string; items: T[] }> = [];
+  for (const item of items) {
+    const last = runs[runs.length - 1];
+    if (last && last.projectKey === item.projectKey) last.items.push(item);
+    else runs.push({ projectKey: item.projectKey, items: [item] });
+  }
+  return runs;
 }
 
 /**

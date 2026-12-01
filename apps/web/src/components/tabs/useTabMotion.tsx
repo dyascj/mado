@@ -1,5 +1,5 @@
 /*
- * Tab strip motion, after MonoCode's title bar. A closed tab stays in the strip
+ * Tab strip motion for the title bar. A closed tab stays in the strip
  * at its measured width and folds to zero; a new tab grows in from zero. Drag
  * reorder is FLIP on transforms: neighbors slide into their new slots while the
  * dragged tab follows the pointer, then the order commits once it settles.
@@ -248,16 +248,32 @@ export function TabLabel({ children, className }: { children: ReactNode; classNa
 const DRAG_THRESHOLD_PX = 5;
 
 /** Pointer drag reorder along the strip. */
+/**
+ * Pulling a tab well below the strip stops reordering and drags it out, for a
+ * caller that can drop it somewhere else (onto the conversation, as a split).
+ */
+export interface TabDragOut {
+  readonly canDragOut: (key: string) => boolean;
+  /** The pointer while a tab is out, or null when it came back or the drag ended. */
+  readonly onHover: (key: string, point: { x: number; y: number } | null) => void;
+  /** Return true when the drop was taken; false puts the tab back. */
+  readonly onDrop: (key: string, point: { x: number; y: number }) => boolean;
+}
+
+// How far below where the drag started a tab has to go before it leaves the strip.
+const DRAG_OUT_PULL_PX = 44;
+
 export function useTabReorder(
   keys: readonly string[],
   onReorder: (next: string[], movedKey: string) => void,
+  dragOut?: TabDragOut,
 ) {
   const nodes = useRef(new Map<string, HTMLElement>());
   const [draggingKey, setDraggingKey] = useState<string | null>(null);
-  const latest = useRef({ keys, onReorder });
+  const latest = useRef({ keys, onReorder, dragOut });
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- publishes the committed keys and callback to a ref the window drag listeners read
   useLayoutEffect(() => {
-    latest.current = { keys, onReorder };
+    latest.current = { keys, onReorder, dragOut };
   });
   const cleanupRef = useRef<(() => void) | null>(null);
   const finishRef = useRef<(() => void) | null>(null);
@@ -302,6 +318,8 @@ export function useTabReorder(
     }
     const pointerId = event.pointerId;
     const startX = event.clientX;
+    const startY = event.clientY;
+    const canDragOut = latest.current.dragOut?.canDragOut(key) ?? false;
     const duration = prefersReducedMotion() ? 0 : readDurationMs("--motion-reorder-duration", 160);
     const easing =
       getComputedStyle(document.documentElement).getPropertyValue("--motion-ease-out").trim() ||
@@ -313,6 +331,8 @@ export function useTabReorder(
     let target = from;
     let frame = 0;
     let pointerX = startX;
+    let pointerY = startY;
+    let out = false;
     let settleTimer = 0;
 
     const shiftOthers = (to: number) => {
@@ -326,6 +346,25 @@ export function useTabReorder(
     };
     const follow = (writeTransform = true) => {
       frame = 0;
+      const nowOut = canDragOut && pointerY - startY > DRAG_OUT_PULL_PX;
+      if (nowOut !== out) {
+        out = nowOut;
+        if (out) dragged.dataset.dragOut = "true";
+        else delete dragged.dataset.dragOut;
+        if (out) {
+          // Out of the strip: the others go back to their own slots.
+          target = from;
+          shiftOthers(from);
+        }
+      }
+      if (out) {
+        if (writeTransform) {
+          dragged.style.transform = `translate3d(${pointerX - startX}px, ${pointerY - startY}px, 0)`;
+        }
+        latest.current.dragOut?.onHover(key, { x: pointerX, y: pointerY });
+        return;
+      }
+      latest.current.dragOut?.onHover(key, null);
       const scrolled = scrollers.reduce(
         (total, { element, start }) => total + element.scrollLeft - start,
         0,
@@ -349,6 +388,7 @@ export function useTabReorder(
     const clearDragMarks = () => {
       for (const element of elements) delete element.dataset.reordering;
       delete dragged.dataset.dragging;
+      delete dragged.dataset.dragOut;
       if (dragged.hasPointerCapture(pointerId)) dragged.releasePointerCapture(pointerId);
     };
     const cleanup = () => {
@@ -368,6 +408,7 @@ export function useTabReorder(
       }
       clearDragMarks();
       if (active) suppressClickUntil.current = performance.now() + 400;
+      if (active) latest.current.dragOut?.onHover(key, null);
       cleanupRef.current = null;
       finishRef.current = null;
       dragSignature.current = null;
@@ -379,8 +420,14 @@ export function useTabReorder(
     const onMove = (moveEvent: PointerEvent) => {
       if (moveEvent.pointerId !== pointerId || settling) return;
       pointerX = moveEvent.clientX;
+      pointerY = moveEvent.clientY;
       if (!active) {
-        if (Math.abs(pointerX - startX) < DRAG_THRESHOLD_PX) return;
+        if (
+          Math.abs(pointerX - startX) < DRAG_THRESHOLD_PX &&
+          !(canDragOut && pointerY - startY >= DRAG_THRESHOLD_PX)
+        ) {
+          return;
+        }
         active = true;
         setDraggingKey(key);
         dragged.setPointerCapture(pointerId);
@@ -428,6 +475,21 @@ export function useTabReorder(
     const onUp = (upEvent: PointerEvent) => {
       if (upEvent.pointerId !== pointerId) return;
       onMove(upEvent);
+      if (active && !settling) {
+        cancelAnimationFrame(frame);
+        follow(false);
+      }
+      if (out && !settling) {
+        const point = { x: pointerX, y: pointerY };
+        let taken = false;
+        flushSync(() => {
+          taken = latest.current.dragOut?.onDrop(key, point) ?? false;
+        });
+        if (taken) {
+          cleanup();
+          return;
+        }
+      }
       end(true);
     };
     const onCancel = () => end(false);

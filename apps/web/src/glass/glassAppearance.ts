@@ -41,6 +41,8 @@ export interface GlassAppearance {
   readonly mainPaneGlass: boolean;
   /** The new layout: the workspace floats in a rounded card beside the sidebar. */
   readonly insetLayout: boolean;
+  /** A rail of project icons beside the sidebar; picking one scopes the tabs to it. */
+  readonly projectRail: boolean;
   readonly backgroundEffect: BackgroundEffect;
   /** Haze works over any effect: it fades or blurs the artwork toward the bottom. */
   readonly haze: boolean;
@@ -70,6 +72,7 @@ export const DEFAULT_GLASS_APPEARANCE: GlassAppearance = {
   blurRadius: 23,
   mainPaneGlass: true,
   insetLayout: true,
+  projectRail: false,
   backgroundEffect: "dither",
   haze: true,
   hazeStyle: "fade-blur",
@@ -238,6 +241,7 @@ export function normalizeGlassAppearance(raw: unknown): GlassAppearance {
     ),
     mainPaneGlass: typeof input.mainPaneGlass === "boolean" ? input.mainPaneGlass : d.mainPaneGlass,
     insetLayout: typeof input.insetLayout === "boolean" ? input.insetLayout : d.insetLayout,
+    projectRail: typeof input.projectRail === "boolean" ? input.projectRail : d.projectRail,
     backgroundEffect: effect,
     haze,
     hazeStyle: isHazeStyle(input.hazeStyle) ? input.hazeStyle : d.hazeStyle,

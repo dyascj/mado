@@ -109,6 +109,7 @@ import { readLocalApi } from "../localApi";
 import { configuredHostedAppUrl } from "../hostedPairing";
 import { useSidebarPendingFileDropStore } from "../sidebarPendingFileDropStore";
 import { SidebarFolderDrop } from "./sidebar/SidebarFolderDrop";
+import { useWorkspaceTabsStore } from "./tabs/workspaceTabsStore";
 import {
   pickableProjectGroups,
   selectProjectGroupingSettings,
@@ -1337,6 +1338,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     workingShelfEnabled,
     draggableThreadKeys,
     activeReorderableThreadKeys,
+    pinnedThreads,
     activeThreads,
     workingThreads,
     snoozedThreads,
@@ -1991,9 +1993,17 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     });
   };
   const hasProjectFolders = projectFolders !== null && projectFolders.length > 0;
-  // Open threads (pinned, active, working) live in the title bar tabs, so the
-  // list holds only the shelves: snoozed and settled. Boring mode keeps its
-  // project folders, including one the user filtered to, so it can start a thread.
+  // Threads open as title bar tabs live in the strip. The list holds the pinned
+  // and active threads without a tab, then the shelves: snoozed and settled.
+  // Boring mode keeps its project folders, including one the user filtered to,
+  // so it can start a thread.
+  const openTabKeys = useWorkspaceTabsStore((state) => state.open);
+  const openTabKeySet = new Set(openTabKeys);
+  const withoutTab = (list: readonly EnvironmentThreadShell[]) =>
+    list.filter((thread) => !openTabKeySet.has(threadShellKey(thread)));
+  const untabbedPinnedThreads = withoutTab(pinnedThreads);
+  const untabbedActiveThreads = withoutTab(activeThreads);
+  const untabbedCount = untabbedPinnedThreads.length + untabbedActiveThreads.length;
   const sidebarListItemsFresh = ((): readonly SidebarListItem[] => {
     const rowsOf = (
       list: readonly EnvironmentThreadShell[],
@@ -2003,9 +2013,15 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         const key = scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id));
         return { kind: "thread", key, section };
       });
-    if (!hasProjectFolders && snoozedThreads.length + settledCount === 0) return [];
+    if (!hasProjectFolders && untabbedCount + snoozedThreads.length + settledCount === 0) {
+      return [];
+    }
     const items: SidebarListItem[] = [];
     if (hasProjectFolders) items.push({ kind: "marker", marker: "active-placeholder" });
+    else {
+      items.push(...rowsOf(untabbedPinnedThreads, "pinned"));
+      items.push(...rowsOf(untabbedActiveThreads, "active"));
+    }
     if (snoozedThreads.length > 0) {
       items.push({ kind: "marker", marker: "snoozed-header" });
       items.push(...rowsOf(visibleSnoozedThreads, "snoozed"));
@@ -3015,7 +3031,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     threadByKey,
   ]);
 
-  const showJumpHints = useThreadJumpHintsVisible(keybindings, routeThreadRef);
+  // While the title bar tabs show, they own Mod+1..9, so the rows show no hints.
+  const tabStripMounted = useWorkspaceTabsStore((state) => state.stripMounted);
+  const showJumpHints = useThreadJumpHintsVisible(keybindings, routeThreadRef) && !tabStripMounted;
   const draftJumpLabelById = showJumpHints
     ? new Map(
         listedDraftIds.flatMap((id) => {
@@ -3406,7 +3424,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           {!isSearchingThreads &&
           !hasProjectFolders &&
           visibleDraftSessionCount === 0 &&
-          snoozedThreads.length + settledCount === 0 ? (
+          untabbedCount + snoozedThreads.length + settledCount === 0 ? (
             <div className="flex flex-col items-center gap-2 px-2 py-6 text-center text-xs text-muted-foreground/60">
               {projects.length === 0 ? (
                 <>

@@ -71,6 +71,7 @@ import { registerCommands, registerMenuAction } from "../shortcuts/dispatcher";
 import { resolveThreadRouteRef } from "../threadRoutes";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "./ui/tooltip";
+import { ProjectRail, useProjectRailEnabled } from "./tabs/ProjectRail";
 
 const MACOS_TRAFFIC_LIGHTS_LEFT_INSET = "var(--desktop-window-controls-inset, 90px)";
 
@@ -506,7 +507,16 @@ export function AppSidebarLayout({
   } as CSSProperties;
 
   // Collapsed, the sidebar unmounts it, so the peek is this content's one instance.
-  const expandedSidebar = <ThreadSidebar routeReveal={sidebarRouteReveal} />;
+  const projectRail = useProjectRailEnabled();
+  const threadSidebar = <ThreadSidebar routeReveal={sidebarRouteReveal} />;
+  const expandedSidebar = projectRail ? (
+    <div className="flex h-full min-h-0 w-full">
+      <ProjectRail />
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">{threadSidebar}</div>
+    </div>
+  ) : (
+    threadSidebar
+  );
 
   return (
     <PanelAnimationSuppressionProvider value={panelAnimationsSuppressed}>

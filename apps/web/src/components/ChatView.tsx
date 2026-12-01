@@ -327,6 +327,7 @@ import { useSideChat } from "./chat/useSideChat";
 import { sideThreadComposer, sideThreadKindOf } from "@t3tools/client-runtime/side-thread";
 import { useOpenSurfaceInMainView } from "../hooks/useOpenSurfaceInMainView";
 import { ThreadTabs } from "./tabs/ThreadTabs";
+import { navigateToTab, useWorkspaceTabsStore } from "./tabs/workspaceTabsStore";
 import { useRemoteOpenState } from "~/remoteOpen";
 import { shouldShowOpenInPicker } from "./chat/OpenInPicker.logic";
 import { useOpenFavoriteEditorShortcut } from "./chat/OpenInPickerShortcut";
@@ -4309,6 +4310,19 @@ export default function ChatView(props: ChatViewProps) {
           onCloseSurfacesToRight={closeRightPanelSurfacesToRightStable}
           onCloseAllSurfaces={closeAllRightPanelSurfacesStable}
           onMoveSurface={moveRightPanelSurfaceStable}
+          onDetachThread={
+            embedded || activeThreadRef === null
+              ? undefined
+              : (surface) => {
+                  // A side chat dragged into the title bar becomes its own tab.
+                  closeRightPanelSurfaceStable(surface);
+                  const key = scopedThreadKey(
+                    scopeThreadRef(activeThreadRef.environmentId, surface.threadId),
+                  );
+                  useWorkspaceTabsStore.getState().openTab(key);
+                  navigateToTab(navigate, key);
+                }
+          }
           onCopyFilePath={copyRightPanelFilePathStable}
           onAddBrowser={() => createBrowserSurface()}
           onAddBrowserInProfile={createBrowserSurfaceStable}

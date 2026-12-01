@@ -6,8 +6,16 @@ import {
   neighborKey,
   orderTabKeys,
   resolveRenameCommit,
+  adjacentTab,
+  EMPTY_TAB_HISTORY,
+  forgetTabs,
+  pinnedFirst,
+  projectRuns,
+  renameTabKey,
+  stepTabHistory,
+  tabForJump,
   tabsToClose,
-  withNewTabKeys,
+  visitTab,
 } from "./ThreadTabs.logic";
 
 describe("orderTabKeys", () => {
@@ -85,28 +93,82 @@ describe("resolveRenameCommit", () => {
   });
 });
 
-describe("withNewTabKeys", () => {
-  it("returns the saved order itself when nothing is new", () => {
-    const saved = ["a", "b"];
-    expect(withNewTabKeys(saved, ["b", "a"], new Map(), 10)).toBe(saved);
+describe("tabsToClose with pins", () => {
+  it("never takes pinned tabs, and all takes every other tab", () => {
+    const pinned = new Set(["a"]);
+    expect(tabsToClose(["a", "b", "c"], "c", "left", pinned)).toEqual(["b"]);
+    expect(tabsToClose(["a", "b", "c"], null, "all", pinned)).toEqual(["b", "c"]);
+  });
+});
+
+describe("pinnedFirst", () => {
+  it("moves pinned tabs to the front in their own order", () => {
+    expect(pinnedFirst(["a", "b", "c", "d"], new Set(["d", "b"]))).toEqual(["b", "d", "a", "c"]);
+  });
+});
+
+describe("tabForJump", () => {
+  it("takes positions 1-8 and makes 9 the last tab", () => {
+    expect(tabForJump(["a", "b", "c"], 1)).toBe("b");
+    expect(tabForJump(["a", "b", "c"], 5)).toBeNull();
+    expect(tabForJump(["a", "b", "c"], 8)).toBe("c");
+    expect(tabForJump([], 0)).toBeNull();
+  });
+});
+
+describe("adjacentTab", () => {
+  it("wraps at both ends", () => {
+    expect(adjacentTab(["a", "b", "c"], "c", 1)).toBe("a");
+    expect(adjacentTab(["a", "b", "c"], "a", -1)).toBe("c");
+    expect(adjacentTab(["a", "b"], null, 1)).toBe("a");
+  });
+});
+
+describe("tab history", () => {
+  const visit = (keys: string[]) => keys.reduce(visitTab, EMPTY_TAB_HISTORY);
+
+  it("walks visits back and forward, and a new visit drops forward", () => {
+    const history = visit(["a", "b", "c"]);
+    const back = stepTabHistory(history, -1)!;
+    expect(back.key).toBe("b");
+    expect(stepTabHistory(back.history, 1)!.key).toBe("c");
+    const branched = visitTab(back.history, "d");
+    expect(branched.entries).toEqual(["a", "b", "d"]);
+    expect(stepTabHistory(branched, 1)).toBeNull();
   });
 
-  it("gives a promoted draft's slot to its thread and appends the rest", () => {
-    expect(
-      withNewTabKeys(
-        ["a", "draft:1", "b"],
-        ["a", "t1", "b", "c"],
-        new Map([["t1", "draft:1"]]),
-        10,
-      ),
-    ).toEqual(["a", "t1", "b", "c"]);
+  it("ignores a repeat visit to the current tab", () => {
+    const history = visit(["a"]);
+    expect(visitTab(history, "a")).toBe(history);
   });
 
-  it("drops the oldest stale keys past the limit", () => {
-    expect(withNewTabKeys(["gone1", "a", "gone2"], ["a", "b"], new Map(), 3)).toEqual([
-      "a",
-      "gone2",
-      "b",
+  it("forgets closed tabs and merges neighbors that become equal", () => {
+    const history = visit(["a", "b", "a", "c"]);
+    const forgotten = forgetTabs({ ...history, index: 2 }, new Set(["b"]));
+    expect(forgotten.entries).toEqual(["a", "c"]);
+    expect(forgotten.index).toBe(0);
+  });
+});
+
+describe("renameTabKey", () => {
+  it("swaps a draft key for its thread in place without duplicates", () => {
+    expect(renameTabKey(["a", "draft:1", "b"], "draft:1", "t")).toEqual(["a", "t", "b"]);
+    expect(renameTabKey(["t", "draft:1"], "draft:1", "t")).toEqual(["t"]);
+  });
+});
+
+describe("projectRuns", () => {
+  it("groups consecutive tabs of one project", () => {
+    const runs = projectRuns([
+      { key: "1", projectKey: "p" },
+      { key: "2", projectKey: "p" },
+      { key: "3", projectKey: "q" },
+      { key: "4", projectKey: "p" },
+    ]);
+    expect(runs.map((run) => [run.projectKey, run.items.length])).toEqual([
+      ["p", 2],
+      ["q", 1],
+      ["p", 1],
     ]);
   });
 });
