@@ -109,7 +109,6 @@ import { readLocalApi } from "../localApi";
 import { configuredHostedAppUrl } from "../hostedPairing";
 import { useSidebarPendingFileDropStore } from "../sidebarPendingFileDropStore";
 import { SidebarFolderDrop } from "./sidebar/SidebarFolderDrop";
-import { useWorkspaceTabsStore } from "./tabs/workspaceTabsStore";
 import {
   pickableProjectGroups,
   selectProjectGroupingSettings,
@@ -1336,9 +1335,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
 
   const {
     workingShelfEnabled,
+    pinnedThreads,
     draggableThreadKeys,
     activeReorderableThreadKeys,
-    pinnedThreads,
     activeThreads,
     workingThreads,
     snoozedThreads,
@@ -1360,6 +1359,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     toggleProjectFolder,
     renderedSettledThreads,
     visibleSnoozedThreads,
+    visibleWorkingThreads,
     orderedThreadKeys,
     threadByKey,
     settledThreadKeys,
@@ -1993,17 +1993,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     });
   };
   const hasProjectFolders = projectFolders !== null && projectFolders.length > 0;
-  // Threads open as title bar tabs live in the strip. The list holds the pinned
-  // and active threads without a tab, then the shelves: snoozed and settled.
-  // Boring mode keeps its project folders, including one the user filtered to,
-  // so it can start a thread.
-  const openTabKeys = useWorkspaceTabsStore((state) => state.open);
-  const openTabKeySet = new Set(openTabKeys);
-  const withoutTab = (list: readonly EnvironmentThreadShell[]) =>
-    list.filter((thread) => !openTabKeySet.has(threadShellKey(thread)));
-  const untabbedPinnedThreads = withoutTab(pinnedThreads);
-  const untabbedActiveThreads = withoutTab(activeThreads);
-  const untabbedCount = untabbedPinnedThreads.length + untabbedActiveThreads.length;
   const sidebarListItemsFresh = ((): readonly SidebarListItem[] => {
     const rowsOf = (
       list: readonly EnvironmentThreadShell[],
@@ -2013,14 +2002,28 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         const key = scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id));
         return { kind: "thread", key, section };
       });
-    if (!hasProjectFolders && untabbedCount + snoozedThreads.length + settledCount === 0) {
+    // Boring mode keeps a pinned open project or one the user filtered to, so it can start a thread.
+    if (
+      !hasProjectFolders &&
+      pinnedThreads.length +
+        activeThreads.length +
+        workingThreads.length +
+        snoozedThreads.length +
+        settledCount ===
+        0
+    ) {
       return [];
     }
-    const items: SidebarListItem[] = [];
-    if (hasProjectFolders) items.push({ kind: "marker", marker: "active-placeholder" });
-    else {
-      items.push(...rowsOf(untabbedPinnedThreads, "pinned"));
-      items.push(...rowsOf(untabbedActiveThreads, "active"));
+    const items: SidebarListItem[] = [{ kind: "marker", marker: "pinned-header" }];
+    const pinnedRows = rowsOf(pinnedThreads, "pinned");
+    items.push(...pinnedRows);
+    items.push({ kind: "marker", marker: "pinned-divider" });
+    const activeRows = rowsOf(activeThreads, "active");
+    items.push({ kind: "marker", marker: "active-placeholder" });
+    items.push(...activeRows);
+    if (workingThreads.length > 0) {
+      items.push({ kind: "marker", marker: "working-header" });
+      items.push(...rowsOf(visibleWorkingThreads, "working"));
     }
     if (snoozedThreads.length > 0) {
       items.push({ kind: "marker", marker: "snoozed-header" });
@@ -3031,9 +3034,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     threadByKey,
   ]);
 
-  // While the title bar tabs show, they own Mod+1..9, so the rows show no hints.
-  const tabStripMounted = useWorkspaceTabsStore((state) => state.stripMounted);
-  const showJumpHints = useThreadJumpHintsVisible(keybindings, routeThreadRef) && !tabStripMounted;
+  const showJumpHints = useThreadJumpHintsVisible(keybindings, routeThreadRef);
   const draftJumpLabelById = showJumpHints
     ? new Map(
         listedDraftIds.flatMap((id) => {
@@ -3420,11 +3421,16 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               </p>
             )
           ) : null}
-          {/* Open threads live in the title bar tabs, so the list is empty once the shelves are. */}
+          {/* A scope can hide every active thread; say so even when its project still has settled ones. */}
           {!isSearchingThreads &&
           !hasProjectFolders &&
           visibleDraftSessionCount === 0 &&
-          untabbedCount + snoozedThreads.length + settledCount === 0 ? (
+          pinnedThreads.length +
+            activeThreads.length +
+            workingThreads.length +
+            snoozedThreads.length ===
+            0 &&
+          (settledCount === 0 || scopedProjectGroups.length > 0) ? (
             <div className="flex flex-col items-center gap-2 px-2 py-6 text-center text-xs text-muted-foreground/60">
               {projects.length === 0 ? (
                 <>
@@ -3443,11 +3449,17 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               ) : scopedProjectGroups.length > 0 ? (
                 <>
                   <span>
-                    {scopedProjectGroups.length > 1
-                      ? gt("Nothing settled in these projects yet")
-                      : gt("Nothing settled in {project} yet", {
-                          project: scopedProjectGroups[0]!.displayName,
-                        })}
+                    {settledCount > 0
+                      ? scopedProjectGroups.length > 1
+                        ? gt("No active threads in these projects")
+                        : gt("No active threads in {project}", {
+                            project: scopedProjectGroups[0]!.displayName,
+                          })
+                      : scopedProjectGroups.length > 1
+                        ? gt("No threads in these projects yet")
+                        : gt("No threads in {project} yet", {
+                            project: scopedProjectGroups[0]!.displayName,
+                          })}
                   </span>
                   <button
                     type="button"
@@ -3458,7 +3470,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                   </button>
                 </>
               ) : (
-                <T>Nothing settled yet</T>
+                <T>No threads yet</T>
               )}
             </div>
           ) : null}
@@ -3705,7 +3717,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                             <SidebarSectionHeader
                               key="snoozed-shelf-header"
                               marker="snoozed-header"
-                              className={cn(projectFolders !== null && "mt-auto")}
+                              className={cn(workingThreads.length === 0 && "mt-auto")}
                               label={gt("Snoozed", { $context: "sidebar section" })}
                               count={snoozedThreads.length}
                               toggle={{
@@ -3721,7 +3733,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                               key="settled-shelf-header"
                               marker="settled-header"
                               className={cn(
-                                projectFolders !== null && snoozedThreads.length === 0 && "mt-auto",
+                                workingThreads.length + snoozedThreads.length === 0 && "mt-auto",
                               )}
                               label={gt("Settled", { $context: "sidebar section" })}
                               count={settledCount}

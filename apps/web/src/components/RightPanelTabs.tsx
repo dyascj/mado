@@ -71,8 +71,7 @@ import {
 import { isElectron } from "~/env";
 import type { DesktopPreviewOverlay } from "~/previewStateStore";
 import { linkedThreadTitle } from "~/linkedThreadSurface";
-import type { RightPanelSurface, ThreadSurface } from "~/rightPanelStore";
-import { isOverTabStrip } from "./tabs/workspaceTabsStore";
+import type { RightPanelSurface } from "~/rightPanelStore";
 import { cn } from "~/lib/utils";
 import { issueStatePresentation } from "~/components/issue/issuePresentation";
 import { issueEnvironment } from "~/state/issues";
@@ -141,8 +140,6 @@ export interface RightPanelTabsProps {
   onActivate: (surface: RightPanelSurface) => void;
   onRenameDevice?: (surfaceId: string, title: string) => void;
   onCloseSurface: (surface: RightPanelSurface) => void;
-  /** A side chat dropped onto the title bar tabs, to open as its own tab. */
-  onDetachThread?: ((surface: ThreadSurface) => void) | undefined;
   /** Moves a subagent, side chat or linked thread tab to the main screen. */
   onOpenInMainView?: (
     surface: Extract<RightPanelSurface, { kind: "thread" | "linked-thread" }>,
@@ -921,29 +918,12 @@ function PullRequestSurfaceIcon({
 function SortableTabList(props: {
   surfaces: readonly RightPanelSurface[];
   onMove: ((surfaceId: string, toIndex: number) => void) | undefined;
-  onDetachThread: ((surface: ThreadSurface) => void) | undefined;
   children: ReactNode;
 }) {
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
   const surfaceIds = props.surfaces.map((surface) => surface.id);
-  const { onMove, onDetachThread, surfaces } = props;
-  // The drag itself stays on the panel's axis; the pointer says where it was let go.
-  const lastPointer = useRef<{ x: number; y: number } | null>(null);
-  const trackPointer = (event: PointerEvent) => {
-    lastPointer.current = { x: event.clientX, y: event.clientY };
-  };
-  const handleDragStart = () => {
-    lastPointer.current = null;
-    window.addEventListener("pointermove", trackPointer);
-  };
+  const { onMove, surfaces } = props;
   const handleDragEnd = ({ active, over }: DragEndEvent) => {
-    window.removeEventListener("pointermove", trackPointer);
-    const point = lastPointer.current;
-    const dragged = surfaces.find((surface) => surface.id === active.id);
-    if (onDetachThread && dragged?.kind === "thread" && point && isOverTabStrip(point)) {
-      onDetachThread(dragged);
-      return;
-    }
     if (!over || active.id === over.id) return;
     const toIndex = surfaces.findIndex((surface) => surface.id === over.id);
     if (toIndex >= 0) onMove?.(String(active.id), toIndex);
@@ -953,9 +933,7 @@ function SortableTabList(props: {
       sensors={sensors}
       collisionDetection={closestCenter}
       modifiers={TAB_DRAG_MODIFIERS}
-      onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
-      onDragCancel={() => window.removeEventListener("pointermove", trackPointer)}
     >
       <SortableContext items={surfaceIds} strategy={horizontalListSortingStrategy}>
         {props.children}
@@ -1545,11 +1523,7 @@ export function RightPanelTabs(props: RightPanelTabsProps) {
           data-right-panel-tab-list
         >
           <div className="flex h-full w-max min-w-full items-center gap-1">
-            <SortableTabList
-              surfaces={props.surfaces}
-              onMove={props.onMoveSurface}
-              onDetachThread={props.onDetachThread}
-            >
+            <SortableTabList surfaces={props.surfaces} onMove={props.onMoveSurface}>
               {props.surfaces.map((surface) => {
                 const previewTabId = previewTabIdOf(surface, props.previewSessions);
                 const favicon = previewFaviconOf(
