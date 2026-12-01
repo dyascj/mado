@@ -18,10 +18,7 @@ import {
   threadUndoClaimsShortcut,
   undoLatestThreadAction,
 } from "../hooks/showThreadUndoNotice";
-import {
-  getLocalStorageItem,
-  removeLocalStorageItem,
-} from "../hooks/useLocalStorage";
+import { getLocalStorageItem, removeLocalStorageItem } from "../hooks/useLocalStorage";
 import {
   isRichTextBoldShortcut,
   isSidebarToggleShortcut,
@@ -73,6 +70,7 @@ import { appAtomRegistry } from "../rpc/atomRegistry";
 import { registerCommands, registerMenuAction } from "../shortcuts/dispatcher";
 import { resolveThreadRouteRef } from "../threadRoutes";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
+import { Tooltip, TooltipPopup, TooltipTrigger } from "./ui/tooltip";
 
 const MACOS_TRAFFIC_LIGHTS_LEFT_INSET = "var(--desktop-window-controls-inset, 90px)";
 
@@ -331,7 +329,7 @@ function SidebarControl({ showSidebar }: { readonly showSidebar: boolean }) {
   const router = useRouter();
   const usagePageOpen = useLocation({ select: (location) => location.pathname === "/usage" });
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);
-  const { toggleSidebar } = useSidebar();
+  const { toggleSidebar, isMobile } = useSidebar();
   const mobileSidebarSheetMounted = useMobileSidebarSheetMounted();
   const isSidebarVisible = useSidebarVisibility();
   const environmentIdentificationMode = useEnvironmentIdentificationMode();
@@ -410,10 +408,14 @@ function SidebarControl({ showSidebar }: { readonly showSidebar: boolean }) {
       >
         <Tooltip>
           <TooltipTrigger
-            render={<SidebarTrigger aria-label="Expand sidebar" data-sidebar-peek-trigger="" />}
+            render={
+              <SidebarTrigger aria-label={gt("Expand sidebar")} data-sidebar-peek-trigger="" />
+            }
           />
           <TooltipPopup side="bottom">
-            Expand sidebar{shortcutLabel ? ` (${shortcutLabel})` : ""}
+            {shortcutLabel
+              ? gt("Expand sidebar ({shortcut})", { shortcut: shortcutLabel })
+              : gt("Expand sidebar")}
           </TooltipPopup>
         </Tooltip>
         <HistoryNavButtons />

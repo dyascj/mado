@@ -8,7 +8,7 @@ const PEEK_CLOSE_DELAY_MS = 180;
 /**
  * With the sidebar collapsed, the sidebar floats out as a card below the title bar while
  * the pointer rests on the expand button ([data-sidebar-peek-trigger]). It tucks away shortly after the pointer leaves it, on a
- * press outside it, or on Escape. The workspace never reflows. After MonoCode.
+ * press outside it, or on Escape. The workspace never reflows. After the reference tab strip.
  */
 export function SidebarPeek({ children }: { children: ReactNode }) {
   const { isMobile, state } = useSidebar();

@@ -1568,7 +1568,7 @@ function OpenCommandPaletteDialog(props: {
       kind: "action",
       value: "action:open-agent-tree",
       searchTerms: ["agents", "subagents", "tree", "delegates", "workers"],
-      title: "Show agents",
+      title: gt("Show agents"),
       icon: <WorkflowIcon className={ITEM_ICON_CLASS} />,
       run: async () => {
         useRightPanelStore.getState().open(threadRef, "agents");
@@ -1810,7 +1810,7 @@ function OpenCommandPaletteDialog(props: {
     kind: "action",
     value: "action:home",
     searchTerms: ["home", "dashboard", "overview", "github", "contributions", "streak"],
-    title: "Go home",
+    title: gt("Go home"),
     icon: <HouseIcon className={ITEM_ICON_CLASS} />,
     run: async () => {
       await navigate({ to: "/" });

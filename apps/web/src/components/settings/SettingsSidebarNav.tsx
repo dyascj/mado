@@ -30,9 +30,9 @@ import {
   Settings2Icon,
   ShieldCheckIcon,
   SmartphoneIcon,
-  SparklesIcon,
   WrenchIcon,
   XIcon,
+  ZapIcon,
 } from "lucide-react";
 import { resolveEventKeys } from "@t3tools/shared/keybindings";
 import { useLocation, useNavigate } from "@tanstack/react-router";
@@ -104,7 +104,7 @@ const SETTINGS_SECTION_ICONS: Readonly<
   "/settings/keybindings": KeyboardIcon,
   "/settings/snap-shot": SnapShotIcon,
   "/settings/providers": BotIcon,
-  "/settings/skills": SparklesIcon,
+  "/settings/skills": ZapIcon,
   "/settings/threads": MessagesSquareIcon,
   "/settings/browser": GlobeIcon,
   "/settings/devices": SmartphoneIcon,

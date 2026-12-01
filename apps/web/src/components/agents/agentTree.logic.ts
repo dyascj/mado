@@ -1,6 +1,10 @@
 // The agent tree in the right panel: a thread and its subagents, built from
 // thread shells already in memory plus the open thread's subagent records.
 
+import { msg } from "gt-react";
+
+import { m, type MessageResolver } from "~/i18n/messages";
+
 export type AgentTreeStatus =
   | "running"
   | "queued"
@@ -88,11 +92,14 @@ function agentTreeStatus(status: string, hasRun: boolean): AgentTreeStatus {
 const isLive = (status: AgentTreeStatus) =>
   status === "running" || status === "queued" || status === "waiting";
 
-export function buildAgentTree(input: {
-  readonly threads: ReadonlyArray<AgentTreeThreadInput>;
-  readonly currentThreadId: string;
-  readonly subagents: ReadonlyArray<AgentTreeSubagentInput>;
-}): AgentTree | null {
+export function buildAgentTree(
+  input: {
+    readonly threads: ReadonlyArray<AgentTreeThreadInput>;
+    readonly currentThreadId: string;
+    readonly subagents: ReadonlyArray<AgentTreeSubagentInput>;
+  },
+  resolve: MessageResolver = m,
+): AgentTree | null {
   const byId = new Map(input.threads.map((thread) => [thread.id, thread]));
   const current = byId.get(input.currentThreadId);
   if (!current) return null;
@@ -155,7 +162,7 @@ export function buildAgentTree(input: {
               return {
                 key: `subagent:${agent.id}`,
                 threadId: agent.childThreadId,
-                title: agent.title ?? "Subagent",
+                title: agent.title ?? resolve(msg("Subagent")),
                 task: agent.prompt || null,
                 model: agent.model,
                 providerInstanceId: agent.providerInstanceId,

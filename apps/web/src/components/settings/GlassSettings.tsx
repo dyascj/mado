@@ -1,4 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
+import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { ImagePlusIcon, PlusIcon } from "lucide-react";
 import {
   type CSSProperties,
@@ -45,6 +46,7 @@ import { useFocalBackgroundRef } from "../../glass/focalPoint";
 import { useBackgroundEffectUrl } from "../../glass/projectChatBackground";
 import { IMAGE_ACCEPT } from "../../glass/imageStore";
 import { shortcutLabelForCommand } from "../../keybindings";
+import { m } from "../../i18n/messages";
 import { isMacPlatform } from "../../lib/utils";
 import { primaryServerKeybindingsAtom } from "../../state/server";
 import { Button } from "../ui/button";
@@ -67,11 +69,11 @@ function useGlassState() {
   return useSyncExternalStore(subscribeGlassState, getGlassState, getGlassState);
 }
 
-function ResetButton({ label, keys }: { label: string; keys: (keyof GlassAppearance)[] }) {
+function ResetButton({ ariaLabel, keys }: { ariaLabel: string; keys: (keyof GlassAppearance)[] }) {
   const { appearance } = useGlassState();
   const changed = keys.some((key) => appearance[key] !== DEFAULT_GLASS_APPEARANCE[key]);
   return changed ? (
-    <SettingResetButton label={label} onClick={() => resetGlassAppearance(keys)} />
+    <SettingResetButton ariaLabel={ariaLabel} onClick={() => resetGlassAppearance(keys)} />
   ) : null;
 }
 
@@ -162,29 +164,32 @@ const HAZE_STYLE_OPTIONS = HAZE_STYLES.map((style) => ({
 }));
 
 export const BACKGROUND_SCOPE_OPTIONS: readonly { value: ChatBackgroundScope; label: string }[] = [
-  { value: "empty", label: "Empty only" },
-  { value: "all", label: "All sessions" },
+  { value: "empty", label: msg("Empty only") },
+  { value: "all", label: msg("All sessions") },
 ];
 
 const percent = (value: number) => Math.round(value * 100);
 
 export function ColorSettingsSection() {
+  const gt = useGT();
   const { appearance: a } = useGlassState();
   const L = GLASS_LIMITS;
   return (
     <SettingsSection
       id="appearance-color"
-      title="Color"
-      description="Hue and saturation tint every surface. Lightness only moves the dark theme."
+      title={gt("Color")}
+      description={gt(
+        "Hue and saturation tint every surface. Lightness only moves the dark theme.",
+      )}
     >
       <SettingsRow
-        title="Hue"
-        description="Base hue for accents and tinted surfaces."
-        resetAction={<ResetButton label="hue" keys={["hue"]} />}
+        title={gt("Hue")}
+        description={gt("Base hue for accents and tinted surfaces.")}
+        resetAction={<ResetButton ariaLabel={gt("Reset hue to default")} keys={["hue"]} />}
         control={
           <GlassSlider
             id="theme-hue"
-            label="Hue"
+            label={gt("Hue")}
             value={a.hue}
             min={L.hue.min}
             max={L.hue.max}
@@ -194,13 +199,15 @@ export function ColorSettingsSection() {
         }
       />
       <SettingsRow
-        title="Saturation"
-        description="How strongly the hue tints the interface. Zero keeps it neutral."
-        resetAction={<ResetButton label="saturation" keys={["saturation"]} />}
+        title={gt("Saturation")}
+        description={gt("How strongly the hue tints the interface. Zero keeps it neutral.")}
+        resetAction={
+          <ResetButton ariaLabel={gt("Reset saturation to default")} keys={["saturation"]} />
+        }
         control={
           <GlassSlider
             id="theme-saturation"
-            label="Saturation"
+            label={gt("Saturation")}
             value={a.saturation}
             min={L.saturation.min}
             max={L.saturation.max}
@@ -210,13 +217,20 @@ export function ColorSettingsSection() {
         }
       />
       <SettingsRow
-        title="Dark-mode lightness"
-        description="Base brightness of the dark theme. Lower values are darker; zero is true black."
-        resetAction={<ResetButton label="dark-mode lightness" keys={["darkLightness"]} />}
+        title={gt("Dark-mode lightness")}
+        description={gt(
+          "Base brightness of the dark theme. Lower values are darker; zero is true black.",
+        )}
+        resetAction={
+          <ResetButton
+            ariaLabel={gt("Reset dark-mode lightness to default")}
+            keys={["darkLightness"]}
+          />
+        }
         control={
           <GlassSlider
             id="theme-dark-lightness"
-            label="Dark-mode lightness"
+            label={gt("Dark-mode lightness")}
             value={a.darkLightness}
             min={L.darkLightness.min}
             max={L.darkLightness.max}
@@ -231,23 +245,31 @@ export function ColorSettingsSection() {
 
 /** Translucency only exists where the desktop shell can blur behind the window. */
 export function TranslucencySettingsSection() {
+  const gt = useGT();
   const { appearance: a } = useGlassState();
   if (!isElectron || !isMacPlatform(navigator.platform)) return null;
   const L = GLASS_LIMITS;
   return (
     <SettingsSection
       id="appearance-translucency"
-      title="Translucency"
-      description="How much of the desktop shows through T3 Code. Blur costs more to composite the higher it goes."
+      title={gt("Translucency")}
+      description={gt(
+        "How much of the desktop shows through T3 Code. Blur costs more to composite the higher it goes.",
+      )}
     >
       <SettingsRow
-        title="Sidebar opacity"
-        description="Applies to the project rail and the other glass panes."
-        resetAction={<ResetButton label="sidebar opacity" keys={["sidebarOpacity"]} />}
+        title={gt("Sidebar opacity")}
+        description={gt("Applies to the project rail and the other glass panes.")}
+        resetAction={
+          <ResetButton
+            ariaLabel={gt("Reset sidebar opacity to default")}
+            keys={["sidebarOpacity"]}
+          />
+        }
         control={
           <GlassSlider
             id="sidebar-opacity"
-            label="Sidebar opacity"
+            label={gt("Sidebar opacity")}
             value={percent(a.sidebarOpacity)}
             min={percent(L.sidebarOpacity.min)}
             max={percent(L.sidebarOpacity.max)}
@@ -257,13 +279,15 @@ export function TranslucencySettingsSection() {
         }
       />
       <SettingsRow
-        title="Blur radius"
-        description="Background blur behind the window."
-        resetAction={<ResetButton label="blur radius" keys={["blurRadius"]} />}
+        title={gt("Blur radius")}
+        description={gt("Background blur behind the window.")}
+        resetAction={
+          <ResetButton ariaLabel={gt("Reset blur radius to default")} keys={["blurRadius"]} />
+        }
         control={
           <GlassSlider
             id="window-blur-radius"
-            label="Blur radius"
+            label={gt("Blur radius")}
             value={a.blurRadius}
             min={L.blurRadius.min}
             max={L.blurRadius.max}
@@ -273,24 +297,35 @@ export function TranslucencySettingsSection() {
         }
       />
       <SettingsRow
-        title="Main pane glass"
-        description="Extend the translucent treatment to the main pane behind sessions and editors."
-        resetAction={<ResetButton label="main pane glass" keys={["mainPaneGlass"]} />}
+        title={gt("Main pane glass")}
+        description={gt(
+          "Extend the translucent treatment to the main pane behind sessions and editors.",
+        )}
+        resetAction={
+          <ResetButton
+            ariaLabel={gt("Reset main pane glass to default")}
+            keys={["mainPaneGlass"]}
+          />
+        }
         control={
           <Switch
-            aria-label="Main pane glass"
+            aria-label={gt("Main pane glass")}
             checked={a.mainPaneGlass}
             onCheckedChange={(mainPaneGlass) => updateGlassAppearance({ mainPaneGlass })}
           />
         }
       />
       <SettingsRow
-        title="New layout"
-        description="The sidebar and title bar sit on the glass, and the workspace floats in a rounded card beside them."
-        resetAction={<ResetButton label="new layout" keys={["insetLayout"]} />}
+        title={gt("New layout")}
+        description={gt(
+          "The sidebar and title bar sit on the glass, and the workspace floats in a rounded card beside them.",
+        )}
+        resetAction={
+          <ResetButton ariaLabel={gt("Reset new layout to default")} keys={["insetLayout"]} />
+        }
         control={
           <Switch
-            aria-label="New layout"
+            aria-label={gt("New layout")}
             checked={a.insetLayout}
             onCheckedChange={(insetLayout) => updateGlassAppearance({ insetLayout })}
           />
@@ -309,7 +344,7 @@ export function BackgroundImagePicker({
   error,
   onChoose,
   onRemove,
-  emptyLabel = "Choose an image or video",
+  emptyLabel,
   note,
   followFocalPoint = false,
   removable,
@@ -383,7 +418,9 @@ export function BackgroundImagePicker({
               />
             )}
             <span className="pointer-events-none absolute bottom-2 left-2 text-2xs text-muted-foreground">
-              Empty chat preview at {percent(emptyOpacity)}%
+              <T>
+                Empty chat preview at <Var>{percent(emptyOpacity)}</Var>%
+              </T>
             </span>
           </div>
         ) : (
@@ -398,7 +435,7 @@ export function BackgroundImagePicker({
             ) : (
               <ImagePlusIcon className="size-5" aria-hidden />
             )}
-            <span className="text-xs">{emptyLabel}</span>
+            <span className="text-xs">{emptyLabel ?? <T>Choose an image or video</T>}</span>
           </button>
         )}
       </div>
@@ -407,11 +444,11 @@ export function BackgroundImagePicker({
           {imageUrl ? (
             <Button size="sm" variant="outline" disabled={busy} onClick={choose}>
               {busy ? <Spinner className="size-3.5" /> : null}
-              Change
+              <T context="verb, replaces the background">Change</T>
             </Button>
           ) : null}
           <Button size="sm" variant="destructive-outline" disabled={busy} onClick={onRemove}>
-            Remove
+            <T>Remove</T>
           </Button>
         </div>
       ) : null}
@@ -438,6 +475,7 @@ function FocusPointSurface({
   focus: BackgroundFocus;
   onChange: (focus: BackgroundFocus) => void;
 }) {
+  const gt = useGT();
   const clamp = (value: number) => Math.round(Math.min(100, Math.max(0, value)));
   const moveTo = (event: ReactPointerEvent<HTMLDivElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
@@ -450,8 +488,8 @@ function FocusPointSurface({
     <div
       role="slider"
       tabIndex={0}
-      aria-label="Focal point"
-      aria-valuetext={`${focus.x}% from the left, ${focus.y}% from the top`}
+      aria-label={gt("Focal point")}
+      aria-valuetext={gt("{x}% from the left, {y}% from the top", { x: focus.x, y: focus.y })}
       className="relative cursor-crosshair touch-none overflow-hidden rounded-md border border-border outline-none select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
       onPointerDown={(event) => {
         event.currentTarget.setPointerCapture(event.pointerId);
@@ -511,12 +549,16 @@ function FocusPointPicker({
   focus: BackgroundFocus;
   onChange: (focus: BackgroundFocus) => void;
 }) {
+  const gt = useGT();
   const [open, setOpen] = useState(false);
   return (
     <>
       <button
         type="button"
-        aria-label={`Set the focal point, now ${focus.x}% from the left and ${focus.y}% from the top`}
+        aria-label={gt("Set the focal point, now {x}% from the left and {y}% from the top", {
+          x: focus.x,
+          y: focus.y,
+        })}
         className="relative h-20 shrink-0 cursor-zoom-in overflow-hidden rounded-md border border-border bg-no-repeat outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
         style={{
           aspectRatio: imageAspect ?? 16 / 9,
@@ -535,9 +577,13 @@ function FocusPointPicker({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogPopup className="max-w-[min(64rem,calc(100vw-2rem))]">
           <DialogHeader>
-            <DialogTitle>Focal point for background {slot}</DialogTitle>
+            <DialogTitle>
+              <T>
+                Focal point for background <Var>{slot}</Var>
+              </T>
+            </DialogTitle>
             <DialogDescription>
-              Click or drag to the part of the image to keep in view. Arrow keys nudge it.
+              <T>Click or drag to the part of the image to keep in view. Arrow keys nudge it.</T>
             </DialogDescription>
           </DialogHeader>
           <div className="flex justify-center px-6">
@@ -556,9 +602,11 @@ function FocusPointPicker({
               }
               onClick={() => onChange(DEFAULT_BACKGROUND_FOCUS)}
             >
-              Center
+              <T context="verb, centers the focal point">Center</T>
             </Button>
-            <Button onClick={() => setOpen(false)}>Done</Button>
+            <Button onClick={() => setOpen(false)}>
+              <T>Done</T>
+            </Button>
           </DialogFooter>
         </DialogPopup>
       </Dialog>
@@ -577,7 +625,7 @@ export function useImageTask() {
     try {
       await task();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not update the background.");
+      setError(cause instanceof Error ? cause.message : m(msg("Could not update the background.")));
     }
     setBusy(false);
   };
@@ -585,6 +633,8 @@ export function useImageTask() {
 }
 
 export function ChatBackgroundSettingsSection() {
+  const gt = useGT();
+  const messages = useMessages();
   const glass = useGlassState();
   const {
     appearance: a,
@@ -609,18 +659,25 @@ export function ChatBackgroundSettingsSection() {
   return (
     <SettingsSection
       id="chat-background"
-      title="Chat background"
-      description="An image, GIF, or video behind your chat panes. It stays on this device."
+      title={gt("Chat background")}
+      description={gt("An image, GIF, or video behind your chat panes. It stays on this device.")}
     >
       <SettingsRow
-        title="Background"
-        description={`ASCII is an animated scene; each numbered background has its own image, and + adds one. ${
-          flipShortcut ? `${flipShortcut} steps` : "Background: Flip in Keyboard Shortcuts steps"
-        } through them all; an empty one shows none.`}
+        title={gt("Background")}
+        description={
+          flipShortcut
+            ? gt(
+                "ASCII is an animated scene; each numbered background has its own image, and + adds one. {shortcut} steps through them all; an empty one shows none.",
+                { shortcut: flipShortcut },
+              )
+            : gt(
+                "ASCII is an animated scene; each numbered background has its own image, and + adds one. Background: Flip in Keyboard Shortcuts steps through them all; an empty one shows none.",
+              )
+        }
         control={
           <div className="flex items-center gap-1.5">
             <Segmented
-              label="Background"
+              label={gt("Background")}
               value={String(backgroundSlot)}
               options={[
                 { value: String(ASCII_BACKGROUND_SLOT), label: "ASCII" },
@@ -637,7 +694,7 @@ export function ChatBackgroundSettingsSection() {
             <Button
               size="icon-sm"
               variant="outline"
-              aria-label="Add a background"
+              aria-label={gt("Add a background")}
               disabled={busy}
               onClick={() => addInputRef.current?.click()}
             >
@@ -659,8 +716,10 @@ export function ChatBackgroundSettingsSection() {
       />
       {backgroundSlot === ASCII_BACKGROUND_SLOT ? (
         <SettingsRow
-          title="ASCII ocean"
-          description="Sharks hunt schools of fish across the glass. Move the pointer to scare the fish; click to splash. It follows light and dark."
+          title={gt("ASCII ocean")}
+          description={gt(
+            "Sharks hunt schools of fish across the glass. Move the pointer to scare the fish; click to splash. It follows light and dark.",
+          )}
         />
       ) : (
         <BackgroundImagePicker
@@ -679,16 +738,21 @@ export function ChatBackgroundSettingsSection() {
       {imageUrl ? (
         <>
           <SettingsRow
-            title="Background effect"
+            title={gt("Background effect")}
             description={
               imageKind === "image"
                 ? BACKGROUND_EFFECT_DESCRIPTIONS[a.backgroundEffect]
-                : "GIFs and videos play as they are; effects apply to still images."
+                : gt("GIFs and videos play as they are; effects apply to still images.")
             }
-            resetAction={<ResetButton label="background effect" keys={["backgroundEffect"]} />}
+            resetAction={
+              <ResetButton
+                ariaLabel={gt("Reset background effect to default")}
+                keys={["backgroundEffect"]}
+              />
+            }
             control={
               <Segmented
-                label="Background effect"
+                label={gt("Background effect")}
                 value={a.backgroundEffect}
                 options={BACKGROUND_EFFECT_OPTIONS}
                 onChange={(effect) => {
@@ -699,12 +763,14 @@ export function ChatBackgroundSettingsSection() {
             }
           />
           <SettingsRow
-            title="Focal point"
-            description="The part of this background to keep in view; each background has its own. Click the image to place it."
+            title={gt("Focal point")}
+            description={gt(
+              "The part of this background to keep in view; each background has its own. Click the image to place it.",
+            )}
             resetAction={
               focus.x !== DEFAULT_BACKGROUND_FOCUS.x || focus.y !== DEFAULT_BACKGROUND_FOCUS.y ? (
                 <SettingResetButton
-                  label="focal point"
+                  ariaLabel={gt("Reset focal point to default")}
                   onClick={() => updateBackgroundFocus(DEFAULT_BACKGROUND_FOCUS)}
                 />
               ) : null
@@ -721,12 +787,12 @@ export function ChatBackgroundSettingsSection() {
             }
           />
           <SettingsRow
-            title="Haze"
-            description="Takes the artwork away toward the bottom, over any effect."
-            resetAction={<ResetButton label="haze" keys={["haze"]} />}
+            title={gt("Haze")}
+            description={gt("Takes the artwork away toward the bottom, over any effect.")}
+            resetAction={<ResetButton ariaLabel={gt("Reset haze to default")} keys={["haze"]} />}
             control={
               <Switch
-                aria-label="Haze"
+                aria-label={gt("Haze")}
                 checked={a.haze}
                 onCheckedChange={(haze) => updateGlassAppearance({ haze })}
               />
@@ -734,12 +800,14 @@ export function ChatBackgroundSettingsSection() {
           />
           {a.haze ? (
             <SettingsRow
-              title="Haze style"
+              title={gt("Haze style")}
               description={HAZE_STYLE_DESCRIPTIONS[a.hazeStyle]}
-              resetAction={<ResetButton label="haze style" keys={["hazeStyle"]} />}
+              resetAction={
+                <ResetButton ariaLabel={gt("Reset haze style to default")} keys={["hazeStyle"]} />
+              }
               control={
                 <Segmented
-                  label="Haze style"
+                  label={gt("Haze style")}
                   value={a.hazeStyle}
                   options={HAZE_STYLE_OPTIONS}
                   onChange={(hazeStyle) => {
@@ -754,28 +822,36 @@ export function ChatBackgroundSettingsSection() {
       {imageUrl || backgroundSlot === ASCII_BACKGROUND_SLOT ? (
         <>
           <SettingsRow
-            title="Show on"
-            description="Empty sessions only, or every conversation."
-            resetAction={<ResetButton label="show on" keys={["backgroundScope"]} />}
+            title={gt("Show on")}
+            description={gt("Empty sessions only, or every conversation.")}
+            resetAction={
+              <ResetButton ariaLabel={gt("Reset show on to default")} keys={["backgroundScope"]} />
+            }
             control={
               <Segmented
-                label="Show background on"
+                label={gt("Show background on")}
                 value={a.backgroundScope}
-                options={BACKGROUND_SCOPE_OPTIONS}
+                options={BACKGROUND_SCOPE_OPTIONS.map((option) => ({
+                  value: option.value,
+                  label: messages(option.label),
+                }))}
                 onChange={(backgroundScope) => updateGlassAppearance({ backgroundScope })}
               />
             }
           />
           <SettingsRow
-            title="Empty chat visibility"
-            description="Background strength before a chat has messages."
+            title={gt("Empty chat visibility")}
+            description={gt("Background strength before a chat has messages.")}
             resetAction={
-              <ResetButton label="empty chat visibility" keys={["backgroundEmptyOpacity"]} />
+              <ResetButton
+                ariaLabel={gt("Reset empty chat visibility to default")}
+                keys={["backgroundEmptyOpacity"]}
+              />
             }
             control={
               <GlassSlider
                 id="chat-background-empty-visibility"
-                label="Empty chat background visibility"
+                label={gt("Empty chat background visibility")}
                 value={percent(a.backgroundEmptyOpacity)}
                 min={percent(GLASS_LIMITS.backgroundOpacity.min)}
                 max={percent(GLASS_LIMITS.backgroundOpacity.max)}
@@ -785,15 +861,18 @@ export function ChatBackgroundSettingsSection() {
             }
           />
           <SettingsRow
-            title="Session visibility"
-            description="Background strength once the conversation has messages."
+            title={gt("Session visibility")}
+            description={gt("Background strength once the conversation has messages.")}
             resetAction={
-              <ResetButton label="session visibility" keys={["backgroundSessionOpacity"]} />
+              <ResetButton
+                ariaLabel={gt("Reset session visibility to default")}
+                keys={["backgroundSessionOpacity"]}
+              />
             }
             control={
               <GlassSlider
                 id="chat-background-session-visibility"
-                label="Session background visibility"
+                label={gt("Session background visibility")}
                 value={percent(a.backgroundSessionOpacity)}
                 min={percent(GLASS_LIMITS.backgroundOpacity.min)}
                 max={percent(GLASS_LIMITS.backgroundOpacity.max)}

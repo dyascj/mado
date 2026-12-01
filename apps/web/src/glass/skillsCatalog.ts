@@ -1,4 +1,7 @@
 import type { ServerProvider, ServerProviderSkill } from "@t3tools/contracts";
+import { msg } from "gt-react";
+
+import { m, type MessageResolver } from "../i18n/messages";
 
 export interface SkillCatalogEntry {
   readonly key: string;
@@ -61,12 +64,16 @@ export function skillProviderName(provider: ServerProvider) {
   return provider.displayName ?? provider.driver;
 }
 
-/** MonoCode's scope chip: Personal for user skills, Project for workspace ones. */
-function skillScopeLabel(scope: string | undefined) {
+/** Scope chip: Personal for user skills, Project for workspace ones. */
+function skillScopeLabel(scope: string | undefined, resolve: MessageResolver) {
   if (!scope) return null;
-  if (scope === "user" || scope === "personal" || scope === "global") return "Personal";
-  if (scope === "project" || scope === "repo" || scope === "workspace") return "Project";
-  return scope.slice(0, 1).toUpperCase() + scope.slice(1);
+  if (scope === "user" || scope === "personal" || scope === "global") {
+    return { personal: true, label: resolve(msg("Personal", { $context: "skill scope" })) };
+  }
+  if (scope === "project" || scope === "repo" || scope === "workspace") {
+    return { personal: false, label: resolve(msg("Project", { $context: "skill scope" })) };
+  }
+  return { personal: false, label: scope.slice(0, 1).toUpperCase() + scope.slice(1) };
 }
 
 export function filterSkillCatalog(entries: ReadonlyArray<SkillCatalogEntry>, query: string) {
@@ -138,7 +145,10 @@ interface GroupDraft {
  * project folder, then one per plugin with several skills, one "Plugins" group
  * for the single-skill ones, and the other scopes. Off skills sink in each group.
  */
-export function groupSkills(entries: ReadonlyArray<SkillCatalogEntry>): SkillGroup[] {
+export function groupSkills(
+  entries: ReadonlyArray<SkillCatalogEntry>,
+  resolve: MessageResolver = m,
+): SkillGroup[] {
   const groups = new Map<string, GroupDraft>();
   const add = (key: string, entry: SkillCatalogEntry, draft: Omit<GroupDraft, "entries">) => {
     const group = groups.get(key) ?? { ...draft, entries: [] };
@@ -146,8 +156,8 @@ export function groupSkills(entries: ReadonlyArray<SkillCatalogEntry>): SkillGro
     groups.set(key, group);
   };
   for (const entry of entries) {
-    const scope = skillScopeLabel(entry.skill.scope);
-    const fromProject = entry.workspace !== null && scope !== "Personal";
+    const scope = skillScopeLabel(entry.skill.scope, resolve);
+    const fromProject = entry.workspace !== null && !scope?.personal;
     // Plugin skills are named plugin:skill.
     const plugin = fromProject ? undefined : /^([^:\s]+):\S/u.exec(entry.skill.name)?.[1];
     if (fromProject) {
@@ -158,13 +168,19 @@ export function groupSkills(entries: ReadonlyArray<SkillCatalogEntry>): SkillGro
         rank: 1,
       });
     } else if (plugin) {
-      add(`plugin:${plugin}`, entry, { label: plugin, detail: "Plugin", plugin, rank: 2 });
+      add(`plugin:${plugin}`, entry, {
+        label: plugin,
+        detail: resolve(msg("Plugin", { $context: "skill source" })),
+        plugin,
+        rank: 2,
+      });
     } else {
-      add(`scope:${scope ?? "Other"}`, entry, {
-        label: scope ?? "Other",
+      const label = scope?.label ?? resolve(msg("Other", { $context: "skill scope" }));
+      add(`scope:${label}`, entry, {
+        label,
         detail: null,
         plugin: null,
-        rank: scope === "Personal" ? 0 : 2,
+        rank: scope?.personal ? 0 : 2,
       });
     }
   }
@@ -173,7 +189,12 @@ export function groupSkills(entries: ReadonlyArray<SkillCatalogEntry>): SkillGro
     if (group.plugin === null || group.entries.length > 1) continue;
     groups.delete(key);
     for (const entry of group.entries) {
-      add("plugins", entry, { label: "Plugins", detail: null, plugin: null, rank: 2 });
+      add("plugins", entry, {
+        label: resolve(msg("Plugins")),
+        detail: null,
+        plugin: null,
+        rank: 2,
+      });
     }
   }
   return [...groups.entries()]

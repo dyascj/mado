@@ -1,4 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
+import { T, useGT, useMessages, Var } from "gt-react";
 import { CheckIcon, CopyIcon, SearchIcon } from "lucide-react";
 import { useState } from "react";
 
@@ -28,6 +29,8 @@ const GROUP_PREVIEW = 8;
  * folders and toggles.
  */
 export function SkillsSettingsPanel() {
+  const gt = useGT();
+  const messages = useMessages();
   const { environments } = useEnvironments();
   // Environments carry their config without providers; the full configs hold them.
   const serverConfigs = useAtomValue(environmentServerConfigsAtom);
@@ -54,21 +57,27 @@ export function SkillsSettingsPanel() {
     ? catalog.filter((entry) => entry.providerKey === selected.key)
     : [];
   const visible = filterSkillCatalog(providerEntries, query);
-  const groups = groupSkills(visible);
+  const groups = groupSkills(visible, messages);
   const filtering = query.trim().length > 0;
 
   return (
     <SettingsPageContainer>
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-3 px-3 sm:px-4">
-          <h2 className="text-tab font-semibold text-foreground">Skills</h2>
+          <h2 className="text-tab font-semibold text-foreground">
+            <T>Skills</T>
+          </h2>
           <label className="ms-auto flex h-7 w-52 min-w-0 items-center gap-2 rounded-md border border-foreground/10 px-2 text-foreground/45 focus-within:border-foreground/20">
             <SearchIcon className="size-3.5 shrink-0" strokeWidth={1.75} />
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder={selected ? `Filter ${skillProviderName(selected.provider)}` : "Filter"}
-              aria-label="Filter skills"
+              placeholder={
+                selected
+                  ? gt("Filter {provider}", { provider: skillProviderName(selected.provider) })
+                  : gt("Filter", { $context: "verb, filter input placeholder" })
+              }
+              aria-label={gt("Filter skills")}
               spellCheck={false}
               autoComplete="off"
               className="min-w-0 flex-1 bg-transparent text-xs text-foreground outline-none placeholder:text-foreground/35"
@@ -78,7 +87,7 @@ export function SkillsSettingsPanel() {
         {tabs.length > 1 ? (
           <div className="overflow-x-auto px-3 sm:px-4">
             <ToggleGroup
-              aria-label="Provider"
+              aria-label={gt("Provider")}
               variant="segmented"
               value={selected ? [selected.key] : []}
               onValueChange={(next) => {
@@ -108,10 +117,12 @@ export function SkillsSettingsPanel() {
 
       {catalog.length === 0 ? (
         <p className="px-3 text-xs text-foreground/45 sm:px-4">
-          No skills yet. Providers report the skills they find once they are set up.
+          <T>No skills yet. Providers report the skills they find once they are set up.</T>
         </p>
       ) : groups.length === 0 ? (
-        <p className="px-3 text-xs text-foreground/45 sm:px-4">No matching skills.</p>
+        <p className="px-3 text-xs text-foreground/45 sm:px-4">
+          <T>No matching skills.</T>
+        </p>
       ) : (
         groups.map((group) => (
           // Filtering shows every match; otherwise long groups start folded.
@@ -124,8 +135,10 @@ export function SkillsSettingsPanel() {
       )}
 
       <p className="-mt-4 px-3 text-xs text-foreground/40 sm:px-4">
-        Each provider lists the skills it can use, from its own folders and the projects it has
-        opened. Turn skills on or off in the provider itself.
+        <T>
+          Each provider lists the skills it can use, from its own folders and the projects it has
+          opened. Turn skills on or off in the provider itself.
+        </T>
       </p>
     </SettingsPageContainer>
   );
@@ -160,7 +173,9 @@ function SkillGroupSection({
           onClick={() => setExpanded(true)}
           className="flex h-9 w-full items-center px-3 text-xs text-foreground/50 transition-colors hover:text-foreground sm:px-4"
         >
-          Show all {group.entries.length}
+          <T>
+            Show all <Var>{group.entries.length}</Var>
+          </T>
         </button>
       ) : null}
     </SettingsSection>
@@ -168,6 +183,7 @@ function SkillGroupSection({
 }
 
 function SkillRow({ entry, namePrefix }: { entry: SkillCatalogEntry; namePrefix: string | null }) {
+  const gt = useGT();
   const { skill } = entry;
   const [copied, setCopied] = useState(false);
   const fullName = skill.displayName ?? skill.name;
@@ -206,7 +222,7 @@ function SkillRow({ entry, namePrefix }: { entry: SkillCatalogEntry; namePrefix:
       </div>
       {skill.enabled ? null : (
         <span className="shrink-0 rounded-full bg-foreground/10 px-1.5 py-0.5 text-3xs font-medium uppercase tracking-wide text-foreground/60">
-          Off
+          <T context="skill is turned off">Off</T>
         </span>
       )}
       <Tooltip>
@@ -214,7 +230,7 @@ function SkillRow({ entry, namePrefix }: { entry: SkillCatalogEntry; namePrefix:
           render={
             <button
               type="button"
-              aria-label={`Copy path of ${skill.name}`}
+              aria-label={gt("Copy path of {name}", { name: skill.name })}
               onClick={copyPath}
               className="grid size-6 shrink-0 place-items-center rounded text-foreground/40 opacity-0 transition-opacity hover:bg-foreground/10 hover:text-foreground focus-visible:opacity-100 group-hover/skill:opacity-100 pointer-coarse:opacity-100"
             />
@@ -227,7 +243,7 @@ function SkillRow({ entry, namePrefix }: { entry: SkillCatalogEntry; namePrefix:
           )}
         </TooltipTrigger>
         <TooltipPopup side="left" className="max-w-md break-all">
-          {copied ? "Copied" : skill.path}
+          {copied ? <T>Copied</T> : skill.path}
         </TooltipPopup>
       </Tooltip>
     </div>

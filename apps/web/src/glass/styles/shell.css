@@ -206,7 +206,7 @@ html :is([data-slot="select-item"], [data-slot="combobox-item"])[data-highlighte
   }
 }
 
-/* Title bar tabs, after MonoCode's strip. A closing tab holds its measured
+/* Title bar tabs. A closing tab holds its measured
    width and folds to zero; an opening one grows from zero to a full slot. The
    negative margin cancels the strip gap, so neighbors close up exactly. */
 html:root {

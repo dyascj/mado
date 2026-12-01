@@ -2857,7 +2857,7 @@ html.electron.electron-mac [data-slot="switch-thumb"] {
   }
 }
 
-/* New layout, after MonoCode's: the sidebar and the title bar sit on the window
+/* New layout: the sidebar and the title bar sit on the window
    glass without hairlines, and the workspace below the title bar floats in a
    rounded card. Appearance > New layout toggles html.layout-inset. Inside the
    main pane --background goes clear, as glass already makes it on macOS, so

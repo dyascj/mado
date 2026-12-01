@@ -158,7 +158,7 @@ export interface RightPanelTabsProps {
   onAddFiles: () => void;
   onAddPullRequest: () => void;
   onAddPullRequests: () => void;
-  onAddAgents: () => void;
+  onAddAgents?: () => void;
   onAddDevice: () => void;
   /** Absent where side chats are not offered. */
   onAddSideChat?: (() => void) | undefined;
@@ -168,7 +168,7 @@ export interface RightPanelTabsProps {
   filesAvailable: boolean;
   pullRequestAvailable: boolean;
   pullRequestsAvailable: boolean;
-  agentsAvailable: boolean;
+  agentsAvailable?: boolean;
   deviceAvailable: boolean;
   sideChatAvailable?: boolean;
   /** Overrides the default reason while side chats are available but cannot start. */
@@ -343,7 +343,7 @@ function RightPanelEmptyState(props: {
   onAddFiles: () => void;
   onAddPullRequest: () => void;
   onAddPullRequests: () => void;
-  onAddAgents: () => void;
+  onAddAgents?: () => void;
   onAddDevice: () => void;
   /** Absent where side chats are not offered. */
   onAddSideChat?: (() => void) | undefined;
@@ -353,7 +353,7 @@ function RightPanelEmptyState(props: {
   filesAvailable: boolean;
   pullRequestAvailable: boolean;
   pullRequestsAvailable: boolean;
-  agentsAvailable: boolean;
+  agentsAvailable?: boolean;
   deviceAvailable: boolean;
   sideChatAvailable: boolean;
   sideChatDisabledReason: string | null;
@@ -416,9 +416,9 @@ function RightPanelEmptyState(props: {
       description: msg("Follow this thread's subagents as a live tree."),
       icon: Workflow,
       shortcut: "A",
-      available: props.agentsAvailable,
+      available: props.agentsAvailable ?? false,
       disabledReason: SURFACE_UNAVAILABLE_HINTS.agents,
-      onClick: props.onAddAgents,
+      onClick: props.onAddAgents ?? (() => {}),
     },
     {
       label: msg("Device"),
@@ -1229,9 +1229,9 @@ export function RightPanelTabs(props: RightPanelTabsProps) {
       label: msg("Agents"),
       icon: Workflow,
       shortcut: "A",
-      available: props.agentsAvailable,
+      available: props.agentsAvailable ?? false,
       disabledReason: SURFACE_DISABLED_REASONS.agents,
-      onClick: props.onAddAgents,
+      onClick: props.onAddAgents ?? (() => {}),
     },
     {
       label: msg("Device"),
@@ -1714,7 +1714,7 @@ export function RightPanelTabs(props: RightPanelTabsProps) {
             onAddFiles={props.onAddFiles}
             onAddPullRequest={props.onAddPullRequest}
             onAddPullRequests={props.onAddPullRequests}
-            onAddAgents={props.onAddAgents}
+            onAddAgents={props.onAddAgents ?? (() => {})}
             onAddDevice={props.onAddDevice}
             onAddSideChat={props.onAddSideChat}
             browserAvailable={props.browserAvailable}
@@ -1723,7 +1723,7 @@ export function RightPanelTabs(props: RightPanelTabsProps) {
             filesAvailable={props.filesAvailable}
             pullRequestAvailable={props.pullRequestAvailable}
             pullRequestsAvailable={props.pullRequestsAvailable}
-            agentsAvailable={props.agentsAvailable}
+            agentsAvailable={props.agentsAvailable ?? false}
             deviceAvailable={props.deviceAvailable}
             sideChatAvailable={props.sideChatAvailable === true}
             sideChatDisabledReason={props.sideChatDisabledReason ?? null}

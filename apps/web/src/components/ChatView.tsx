@@ -1238,7 +1238,7 @@ export default function ChatView(props: ChatViewProps) {
   };
   const projectGroupingSettings = selectProjectGroupingSettings(settings);
   const chatBackgroundProjectKey = activeProject
-      ? deriveLogicalProjectKeyFromSettings(activeProject, projectGroupingSettings)
+    ? deriveLogicalProjectKeyFromSettings(activeProject, projectGroupingSettings)
     : null;
   const chatBackgroundSurface = useChatBackgroundSurface(chatBackgroundProjectKey);
   const chatBackgroundVideo = useChatBackgroundVideo(chatBackgroundProjectKey);

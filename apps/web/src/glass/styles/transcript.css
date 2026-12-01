@@ -1,4 +1,4 @@
-/* Glass: transcript. MonoCode's conversation look: neutral content-tinted
+/* Glass: transcript. Conversation look: neutral content-tinted
    surfaces, quiet activity rows, and one-shot flourishes. Rules here load
    before index.css, so overrides of its .chat-markdown rules carry an extra
    :root. Colors that would flatten a named theme are scoped to the built-in
@@ -200,7 +200,7 @@ html:not([data-theme-id]) .chat-markdown :not(pre) > code {
     stroke-dashoffset 260ms var(--motion-ease-out);
 }
 
-/* Streamed blocks fade in at MonoCode's word-fade pace. */
+/* Streamed blocks fade in at a word-fade pace. */
 @media (prefers-reduced-motion: no-preference) {
   :root .chat-markdown[data-streaming] > *,
   :root .chat-markdown[data-streaming] .chat-markdown-shiki {
@@ -289,7 +289,7 @@ html:not([data-theme-id])
   color: #c026d3;
 }
 
-/* One-shot flourishes (MonoCode turn modes). A fresh plan gets the yellow
+/* One-shot flourishes (turn modes). A fresh plan gets the yellow
    plan steps; a fresh subagent launch gets the fuchsia constellation. */
 .plan-steps,
 .orchestrator-constellation {

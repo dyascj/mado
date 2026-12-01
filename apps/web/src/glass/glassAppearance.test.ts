@@ -9,7 +9,7 @@ import {
 describe("normalizeGlassAppearance", () => {
   it("falls back to defaults for missing or corrupt storage", () => {
     expect(normalizeGlassAppearance(null)).toEqual(DEFAULT_GLASS_APPEARANCE);
-    expect(normalizeGlassAppearance({ hue: "red", backgroundEffect: "sparkles" })).toEqual(
+    expect(normalizeGlassAppearance({ hue: "red", backgroundEffect: "glitter" })).toEqual(
       DEFAULT_GLASS_APPEARANCE,
     );
   });

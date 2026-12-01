@@ -7,14 +7,15 @@ import {
 import type { ScopedThreadRef, ServerProvider, ThreadId } from "@t3tools/contracts";
 import { useNavigate } from "@tanstack/react-router";
 import * as DateTime from "effect/DateTime";
+import { msg, T, useGT, useMessages, Var } from "gt-react";
 import {
   BotIcon,
   CheckIcon,
   ChevronDownIcon,
   ClockIcon,
-  SparklesIcon,
   SquareIcon,
   TriangleAlertIcon,
+  WorkflowIcon,
 } from "lucide-react";
 import { useState } from "react";
 
@@ -40,43 +41,44 @@ const STATUS: Record<
   { readonly label: string; readonly className: string; readonly icon: React.ReactNode }
 > = {
   running: {
-    label: "Running",
+    label: msg("Running", { $context: "agent status" }),
     className: "bg-activity/15 text-activity",
     icon: <Spinner className="size-3" />,
   },
   queued: {
-    label: "Queued",
+    label: msg("Queued", { $context: "agent status" }),
     className: "bg-warning/12 text-warning",
     icon: <ClockIcon className="size-3" />,
   },
   waiting: {
-    label: "Waiting",
+    label: msg("Waiting", { $context: "agent status" }),
     className: "bg-warning/12 text-warning",
     icon: <ClockIcon className="size-3" />,
   },
   done: {
-    label: "Done",
+    label: msg("Done", { $context: "agent status" }),
     className: "bg-success/12 text-success",
     icon: <CheckIcon className="size-3" />,
   },
   failed: {
-    label: "Failed",
+    label: msg("Failed", { $context: "agent status" }),
     className: "bg-destructive/12 text-destructive",
     icon: <TriangleAlertIcon className="size-3" />,
   },
   stopped: {
-    label: "Stopped",
+    label: msg("Stopped", { $context: "agent status" }),
     className: "bg-foreground/8 text-muted-foreground",
     icon: <SquareIcon className="size-2.5" />,
   },
   idle: {
-    label: "Idle",
+    label: msg("Idle", { $context: "agent status" }),
     className: "bg-foreground/8 text-muted-foreground",
     icon: null,
   },
 };
 
 function StatusPill({ status }: { readonly status: AgentTreeStatus }) {
+  const m = useMessages();
   const { label, className, icon } = STATUS[status];
   return (
     <span
@@ -86,7 +88,7 @@ function StatusPill({ status }: { readonly status: AgentTreeStatus }) {
       )}
     >
       {icon}
-      {label}
+      {m(label)}
     </span>
   );
 }
@@ -103,6 +105,7 @@ function AgentCard(props: {
   readonly expanded: boolean;
   readonly onToggle: () => void;
 }) {
+  const gt = useGT();
   const { node, context } = props;
   const provider = context.providers.find(
     (candidate) => candidate.instanceId === node.providerInstanceId,
@@ -110,7 +113,7 @@ function AgentCard(props: {
   const { modelLabel } = resolveSubagentMetadata({ model: node.model, provider });
   const isCurrent = node.threadId === context.currentThreadId;
   const openable = node.threadId !== null && !isCurrent;
-  const title = formatSubagentDisplayTitle(node.title) || "Untitled agent";
+  const title = formatSubagentDisplayTitle(node.title) || gt("Untitled agent");
   const task = node.task ? plainTask(node.task) : "";
   return (
     <div
@@ -125,7 +128,7 @@ function AgentCard(props: {
       {openable ? (
         <button
           type="button"
-          aria-label={`Open ${title}`}
+          aria-label={gt("Open {title}", { title })}
           onClick={() => context.onOpen(node.threadId!)}
           className="absolute inset-0 rounded-[inherit] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
         />
@@ -152,14 +155,22 @@ function AgentCard(props: {
       ) : null}
       <div className="flex min-h-5 items-center gap-2 text-muted-foreground text-xs">
         <span className="pointer-events-none flex min-w-0 flex-1 items-center gap-1.5 truncate">
-          {isCurrent ? <span className="text-activity">This thread</span> : null}
+          {isCurrent ? (
+            <span className="text-activity">
+              <T>This thread</T>
+            </span>
+          ) : null}
           <AgentElapsed agent={elapsedOf(node)} />
         </span>
         {node.children.length > 0 ? (
           <button
             type="button"
             aria-expanded={props.expanded}
-            aria-label={`${props.expanded ? "Hide" : "Show"} ${node.children.length} subagents`}
+            aria-label={
+              props.expanded
+                ? gt("Hide {count} subagents", { count: node.children.length })
+                : gt("Show {count} subagents", { count: node.children.length })
+            }
             onClick={props.onToggle}
             className="relative z-10 -me-1 inline-flex h-6 items-center gap-0.5 rounded-md px-1.5 tabular-nums transition-colors hover:bg-(--glass-row-hover) hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
           >
@@ -230,6 +241,7 @@ function AgentBranch(props: {
 
 export function AgentTreePanel({ threadRef }: { readonly threadRef: ScopedThreadRef }) {
   const navigate = useNavigate();
+  const messages = useMessages();
   const shells = useAtomValue(
     environmentThreadShells.environmentThreadsAtom(threadRef.environmentId),
   );
@@ -265,24 +277,27 @@ export function AgentTreePanel({ threadRef }: { readonly threadRef: ScopedThread
       createdAt: iso(openThread.createdAt) ?? "",
     });
   }
-  const tree = buildAgentTree({
-    threads,
-    currentThreadId: threadRef.threadId,
-    subagents: subagents
-      // Tasks on a linked environment have no thread here.
-      .filter((agent) => agent.remoteChild === undefined)
-      .map((agent) => ({
-        id: agent.id,
-        childThreadId: agent.childThreadId,
-        title: agent.title,
-        prompt: agent.prompt,
-        model: agent.model,
-        providerInstanceId: agent.providerInstanceId,
-        status: agent.status,
-        startedAt: iso(agent.startedAt),
-        completedAt: iso(agent.completedAt),
-      })),
-  });
+  const tree = buildAgentTree(
+    {
+      threads,
+      currentThreadId: threadRef.threadId,
+      subagents: subagents
+        // Tasks on a linked environment have no thread here.
+        .filter((agent) => agent.remoteChild === undefined)
+        .map((agent) => ({
+          id: agent.id,
+          childThreadId: agent.childThreadId,
+          title: agent.title,
+          prompt: agent.prompt,
+          model: agent.model,
+          providerInstanceId: agent.providerInstanceId,
+          status: agent.status,
+          startedAt: iso(agent.startedAt),
+          completedAt: iso(agent.completedAt),
+        })),
+    },
+    messages,
+  );
 
   const context: BranchContext = {
     currentThreadId: threadRef.threadId,
@@ -300,17 +315,29 @@ export function AgentTreePanel({ threadRef }: { readonly threadRef: ScopedThread
     <div className="@container/agent-tree h-full min-h-0 scrollbar-gutter-both overflow-y-auto overscroll-contain">
       <div className="flex min-h-full flex-col gap-5 p-4">
         <header className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <SparklesIcon className="size-4 text-activity" aria-hidden />
-          <h2 className="font-medium text-foreground text-sm">Agents</h2>
+          <WorkflowIcon className="size-4 text-activity" aria-hidden />
+          <h2 className="font-medium text-foreground text-sm">
+            <T>Agents</T>
+          </h2>
           {tree && tree.total > 1 ? (
             <div className="ms-auto flex items-center gap-2.5 text-xs tabular-nums">
-              <span className="text-muted-foreground">{tree.total} agents</span>
+              <span className="text-muted-foreground">
+                <T>
+                  <Var>{tree.total}</Var> agents
+                </T>
+              </span>
               {tree.running > 0 ? (
-                <span className="text-activity">{tree.running} running</span>
+                <span className="text-activity">
+                  <T>
+                    <Var>{tree.running}</Var> running
+                  </T>
+                </span>
               ) : null}
               {tree.failed > 0 ? (
                 <span className="rounded-md bg-destructive/12 px-1.5 py-0.5 text-destructive">
-                  {tree.failed} failed
+                  <T>
+                    <Var>{tree.failed}</Var> failed
+                  </T>
                 </span>
               ) : null}
             </div>
@@ -323,9 +350,13 @@ export function AgentTreePanel({ threadRef }: { readonly threadRef: ScopedThread
         ) : (
           <div className="m-auto flex max-w-64 flex-col items-center gap-1.5 text-center">
             <BotIcon className="size-5 text-muted-foreground" aria-hidden />
-            <p className="font-medium text-foreground text-sm">No subagents yet</p>
+            <p className="font-medium text-foreground text-sm">
+              <T>No subagents yet</T>
+            </p>
             <p className="text-muted-foreground text-xs">
-              When this thread starts subagents, they show up here as a tree you can follow live.
+              <T>
+                When this thread starts subagents, they show up here as a tree you can follow live.
+              </T>
             </p>
           </div>
         )}

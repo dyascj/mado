@@ -1,7 +1,7 @@
 import { flushSync } from "react-dom";
 
 export const DRAFT_HERO_TRANSITION_ANIMATION_ID = "t3-draft-hero-transition";
-// MonoCode's composer launch: 480ms on its ease-out curve.
+// The composer launch: 480ms on its ease-out curve.
 export const DRAFT_HERO_TRANSITION_DURATION_MS = 480;
 export const DRAFT_HERO_TRANSITION_EASING = "cubic-bezier(0.22, 1, 0.36, 1)";
 export const MOBILE_COMPOSER_VIEW_TRANSITION_NAME = "t3-mobile-composer";
