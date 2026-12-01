@@ -269,38 +269,10 @@ function normalizeSlotFocus(input: Record<string, unknown>): GlassAppearance["ba
   );
 }
 
-// The defaults changed to a deeper, clearer glass with Haze on. Once per device,
-// stored settings adopt the new values for those keys, so an existing install
-// picks them up; anything changed after that is kept.
-const ADOPTED_DEFAULTS_KEY = "t3code:glass-appearance:adopted-defaults:v2";
-const ADOPTED_DEFAULTS: Partial<GlassAppearance> = {
-  darkLightness: DEFAULT_GLASS_APPEARANCE.darkLightness,
-  sidebarOpacity: DEFAULT_GLASS_APPEARANCE.sidebarOpacity,
-  blurRadius: DEFAULT_GLASS_APPEARANCE.blurRadius,
-  mainPaneGlass: DEFAULT_GLASS_APPEARANCE.mainPaneGlass,
-  backgroundEffect: DEFAULT_GLASS_APPEARANCE.backgroundEffect,
-  haze: DEFAULT_GLASS_APPEARANCE.haze,
-};
-
-/** Stored settings with the adopted defaults applied over them; everything else kept. */
-export function adoptDefaults(stored: unknown): GlassAppearance {
-  return normalizeGlassAppearance({
-    ...(typeof stored === "object" && stored !== null ? stored : {}),
-    ...ADOPTED_DEFAULTS,
-  });
-}
-
 function readStored(): GlassAppearance {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    const stored: unknown = raw ? JSON.parse(raw) : null;
-    if (localStorage.getItem(ADOPTED_DEFAULTS_KEY) !== null) {
-      return normalizeGlassAppearance(stored);
-    }
-    const adopted = adoptDefaults(stored);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(adopted));
-    localStorage.setItem(ADOPTED_DEFAULTS_KEY, "1");
-    return adopted;
+    return normalizeGlassAppearance(raw ? JSON.parse(raw) : null);
   } catch {
     return DEFAULT_GLASS_APPEARANCE;
   }
@@ -440,16 +412,38 @@ function applyAppearance(previous: GlassAppearance | null) {
   if (previous === null || previous.backgroundEffect !== a.backgroundEffect) renderBackground();
 }
 
-export function updateGlassAppearance(patch: Partial<GlassAppearance>) {
-  const previous = state.appearance;
-  const appearance = normalizeGlassAppearance({ ...previous, ...patch });
+// Sliders and the focal point update on every pointer move; storage only needs the last value.
+// A pending write is flushed when the page hides or unloads, so quitting right after a change keeps it.
+const PERSIST_DELAY_MS = 250;
+let persistTimer: ReturnType<typeof setTimeout> | undefined;
+
+function writeAppearance() {
+  clearTimeout(persistTimer);
+  persistTimer = undefined;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(appearance));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.appearance));
   } catch {
     // Private mode or quota: the change still applies for this session.
   }
+}
+
+function persistAppearance() {
+  clearTimeout(persistTimer);
+  persistTimer = setTimeout(writeAppearance, PERSIST_DELAY_MS);
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("pagehide", () => {
+    if (persistTimer !== undefined) writeAppearance();
+  });
+}
+
+export function updateGlassAppearance(patch: Partial<GlassAppearance>) {
+  const previous = state.appearance;
+  const appearance = normalizeGlassAppearance({ ...previous, ...patch });
   setState({ ...state, appearance });
   applyAppearance(previous);
+  persistAppearance();
 }
 
 /** Moves the focal point of the background that's showing. */

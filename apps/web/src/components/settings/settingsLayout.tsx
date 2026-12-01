@@ -249,7 +249,7 @@ export function SettingsSection({
           className="flex min-h-7 flex-wrap items-start justify-between gap-x-4 gap-y-1 px-3 sm:px-4"
         >
           <div className="flex min-w-0 items-center gap-1">
-            <h2 className="flex min-h-7 items-center gap-2 text-tab font-semibold text-foreground">
+            <h2 className="flex min-h-7 items-center gap-2 text-base font-semibold text-foreground">
               {icon}
               {title}
             </h2>
@@ -261,7 +261,7 @@ export function SettingsSection({
         </div>
       )}
       {description && !hideTitle ? (
-        <p className="-mt-1.5 px-3 text-xs leading-relaxed text-foreground/45 sm:px-4">
+        <p className="-mt-1.5 px-3 text-xs leading-relaxed text-muted-foreground sm:px-4">
           {description}
         </p>
       ) : null}
@@ -563,7 +563,7 @@ export function SettingsRow({
             </span>
           </div>
           {description ? (
-            <p className="max-w-2xl text-pretty text-xs leading-relaxed text-foreground/45">
+            <p className="max-w-2xl text-pretty text-xs leading-relaxed text-muted-foreground">
               {description}
             </p>
           ) : null}

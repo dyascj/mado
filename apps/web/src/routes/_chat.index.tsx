@@ -36,10 +36,9 @@ function ChatIndexRouteView() {
 }
 
 /**
- * Landing on the index route (Home) drops straight into the No project draft,
- * whose empty state carries the week's stats. Without No project threads it
- * opens a draft in the most recently active project, and falls back to an
- * add-project hero when no project exists yet.
+ * Landing on the index route (Home) drops straight into the No project draft.
+ * Without No project threads it opens a draft in the most recently active
+ * project, and falls back to an add-project hero when no project exists yet.
  */
 function IndexDraftLanding() {
   const projects = useProjects();

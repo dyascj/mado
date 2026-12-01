@@ -23,7 +23,7 @@
 <br />
 
 <p align="center">
-  <img width="1000" alt="Mado: the window glass, title bar tabs, and the animated ASCII ocean behind a new chat" src="assets/hero.png" />
+  <img width="1000" alt="Mado: the window glass and the animated ASCII ocean behind a new chat" src="assets/hero.png" />
 </p>
 
 ## What's different
@@ -38,7 +38,7 @@ Mado (窓, Japanese for "window") is a fork of [T3 Code](https://github.com/ping
 - **Neutral glass and calm motion.** The composer, menus, pickers, command bar, and dialogs share one neutral glass with hairline borders, and surfaces ease in with a short scale and drift.
 - **Floating controls.** Thread details, the terminal, and the right panel sit in a small floating pill over the conversation, under T3 Code's own thread header.
 - **New layout.** The sidebar and the title bar sit on the glass without hairlines, and the workspace below the header floats in a rounded card. On by default; switch it off in Settings > Appearance.
-- **A slimmer glass sidebar.** The sidebar lists threads the way T3 Code does (pinned, active, working, snoozed and settled), at a narrower default width, sitting on the glass, with no logo at the top. Above them: Search, Filter by project, New thread, Add project, then Pull Requests, Usage, Scheduled tasks, and Providers. Collapse it (drag it shut or press `Mod+\`) and it goes away entirely. The collapse and expand button always sits at the top, left of back and forward. Collapsed, the full sidebar peeks out over the workspace when you rest the pointer on the expand button, and tucks away when you leave it. Backgrounds take an effect (Dither, ASCII, Halftone, Scanlines, or none) and, over any of them, Haze, which fades out, blurs, or fades to a blur toward the bottom. `Mod+B` flips between chat backgrounds, the ASCII ocean first; + adds as many as you like, each with its own image and focal point, placed in a full-size view in Settings. New thread always offers No project first. Backgrounds stay inside the content area, and text on them adapts to the art behind it.
+- **A slimmer glass sidebar.** The sidebar lists threads the way T3 Code does (pinned, active, working, snoozed and settled), at a narrower default width, sitting on the glass, with no logo at the top. Above them: Search, Filter by project, New thread, Add project, then Pull Requests, Usage, Scheduled tasks, and Providers. Collapse it (drag it shut or press `Mod+\`) and it goes away entirely. The collapse and expand button always sits at the top, left of back and forward in the desktop app. Collapsed, the full sidebar peeks out over the workspace when you rest the pointer on the expand button, and tucks away when you leave it. Backgrounds take an effect (Dither, ASCII, Halftone, Scanlines, or none) and, over any of them, Haze, which fades out, blurs, or fades to a blur toward the bottom. `Mod+B` flips between chat backgrounds, the ASCII ocean first; + adds as many as you like, each with its own image and focal point, placed in a full-size view in Settings. New thread always offers No project first. Backgrounds stay inside the content area, and text on them adapts to the art behind it.
 
 Everything else is stock T3 Code. Backgrounds and appearance settings stay on your device.
 

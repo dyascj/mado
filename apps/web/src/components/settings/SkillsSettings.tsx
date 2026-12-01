@@ -12,7 +12,7 @@ import {
   type SkillCatalogEntry,
   type SkillGroup,
 } from "../../glass/skillsCatalog";
-import { writeTextToClipboard } from "../../hooks/useCopyToClipboard";
+import { useCopyToClipboard } from "../../hooks/useCopyToClipboard";
 import { useEnvironments } from "../../state/environments";
 import { environmentServerConfigsAtom } from "../../state/server";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
@@ -64,10 +64,10 @@ export function SkillsSettingsPanel() {
     <SettingsPageContainer>
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-3 px-3 sm:px-4">
-          <h2 className="text-tab font-semibold text-foreground">
+          <h2 className="text-base font-semibold text-foreground">
             <T>Skills</T>
           </h2>
-          <label className="ms-auto flex h-7 w-52 min-w-0 items-center gap-2 rounded-md border border-foreground/10 px-2 text-foreground/45 focus-within:border-foreground/20">
+          <label className="ms-auto flex h-7 w-52 min-w-0 items-center gap-2 rounded-md border border-foreground/10 px-2 text-muted-foreground focus-within:border-foreground/20">
             <SearchIcon className="size-3.5 shrink-0" strokeWidth={1.75} />
             <input
               value={query}
@@ -80,7 +80,7 @@ export function SkillsSettingsPanel() {
               aria-label={gt("Filter skills")}
               spellCheck={false}
               autoComplete="off"
-              className="min-w-0 flex-1 bg-transparent text-xs text-foreground outline-none placeholder:text-foreground/35"
+              className="min-w-0 flex-1 bg-transparent text-xs text-foreground outline-none placeholder:text-muted-foreground"
             />
           </label>
         </div>
@@ -106,7 +106,7 @@ export function SkillsSettingsPanel() {
                       iconClassName="size-3.5"
                     />
                     {showEnvironment ? `${name}, ${tab.environmentLabel}` : name}
-                    <span className="text-foreground/40 tabular-nums">{tab.count}</span>
+                    <span className="text-muted-foreground tabular-nums">{tab.count}</span>
                   </Toggle>
                 );
               })}
@@ -116,11 +116,11 @@ export function SkillsSettingsPanel() {
       </div>
 
       {catalog.length === 0 ? (
-        <p className="px-3 text-xs text-foreground/45 sm:px-4">
+        <p className="px-3 text-xs text-muted-foreground sm:px-4">
           <T>No skills yet. Providers report the skills they find once they are set up.</T>
         </p>
       ) : groups.length === 0 ? (
-        <p className="px-3 text-xs text-foreground/45 sm:px-4">
+        <p className="px-3 text-xs text-muted-foreground sm:px-4">
           <T>No matching skills.</T>
         </p>
       ) : (
@@ -134,7 +134,7 @@ export function SkillsSettingsPanel() {
         ))
       )}
 
-      <p className="-mt-4 px-3 text-xs text-foreground/40 sm:px-4">
+      <p className="-mt-4 px-3 text-xs text-muted-foreground sm:px-4">
         <T>
           Each provider lists the skills it can use, from its own folders and the projects it has
           opened. Turn skills on or off in the provider itself.
@@ -158,7 +158,7 @@ function SkillGroupSection({
     <SettingsSection
       title={group.label}
       titleAction={
-        <span className="ms-1 text-xs font-normal tabular-nums text-foreground/40">
+        <span className="ms-1 text-xs font-normal tabular-nums text-muted-foreground">
           {group.entries.length}
         </span>
       }
@@ -171,7 +171,7 @@ function SkillGroupSection({
         <button
           type="button"
           onClick={() => setExpanded(true)}
-          className="flex h-9 w-full items-center px-3 text-xs text-foreground/50 transition-colors hover:text-foreground sm:px-4"
+          className="flex h-9 w-full items-center px-3 text-xs text-muted-foreground transition-colors hover:text-foreground sm:px-4"
         >
           <T>
             Show all <Var>{group.entries.length}</Var>
@@ -185,18 +185,12 @@ function SkillGroupSection({
 function SkillRow({ entry, namePrefix }: { entry: SkillCatalogEntry; namePrefix: string | null }) {
   const gt = useGT();
   const { skill } = entry;
-  const [copied, setCopied] = useState(false);
+  const { copyToClipboard, isCopied: copied } = useCopyToClipboard({ timeout: 1200 });
   const fullName = skill.displayName ?? skill.name;
   // Under its plugin's heading the "plugin:" prefix only repeats it.
   const name =
     namePrefix && fullName.startsWith(namePrefix) ? fullName.slice(namePrefix.length) : fullName;
   const description = skill.shortDescription ?? skill.description;
-  const copyPath = () => {
-    void writeTextToClipboard(skill.path).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1200);
-    });
-  };
 
   return (
     <div
@@ -210,7 +204,7 @@ function SkillRow({ entry, namePrefix }: { entry: SkillCatalogEntry; namePrefix:
           <Tooltip>
             <TooltipTrigger
               delay={400}
-              render={<span className="min-w-0 flex-1 truncate text-xs text-foreground/55" />}
+              render={<span className="min-w-0 flex-1 truncate text-xs text-muted-foreground" />}
             >
               {description}
             </TooltipTrigger>
@@ -221,7 +215,7 @@ function SkillRow({ entry, namePrefix }: { entry: SkillCatalogEntry; namePrefix:
         ) : null}
       </div>
       {skill.enabled ? null : (
-        <span className="shrink-0 rounded-full bg-foreground/10 px-1.5 py-0.5 text-3xs font-medium uppercase tracking-wide text-foreground/60">
+        <span className="shrink-0 rounded-full bg-foreground/10 px-1.5 py-0.5 text-3xs font-medium uppercase tracking-wide text-muted-foreground">
           <T context="skill is turned off">Off</T>
         </span>
       )}
@@ -231,8 +225,8 @@ function SkillRow({ entry, namePrefix }: { entry: SkillCatalogEntry; namePrefix:
             <button
               type="button"
               aria-label={gt("Copy path of {name}", { name: skill.name })}
-              onClick={copyPath}
-              className="grid size-6 shrink-0 place-items-center rounded text-foreground/40 opacity-0 transition-opacity hover:bg-foreground/10 hover:text-foreground focus-visible:opacity-100 group-hover/skill:opacity-100 pointer-coarse:opacity-100"
+              onClick={() => copyToClipboard(skill.path)}
+              className="grid size-6 shrink-0 place-items-center rounded text-muted-foreground opacity-0 transition-opacity hover:bg-foreground/10 hover:text-foreground focus-visible:opacity-100 group-hover/skill:opacity-100 pointer-coarse:opacity-100"
             />
           }
         >

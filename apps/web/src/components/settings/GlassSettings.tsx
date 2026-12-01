@@ -138,6 +138,7 @@ export function Segmented<T extends string>({
     <ToggleGroup
       aria-label={label}
       variant="segmented"
+      className="flex-wrap"
       value={[value]}
       onValueChange={(next) => {
         const selected = options.find((option) => option.value === next[0]);
@@ -254,12 +255,12 @@ export function TranslucencySettingsSection() {
       id="appearance-translucency"
       title={gt("Translucency")}
       description={gt(
-        "How much of the desktop shows through T3 Code. Blur costs more to composite the higher it goes.",
+        "How much of the desktop shows through the window. Blur costs more to composite the higher it goes.",
       )}
     >
       <SettingsRow
         title={gt("Sidebar opacity")}
-        description={gt("Applies to the project rail and the other glass panes.")}
+        description={gt("Applies to the sidebar and the other glass panes.")}
         resetAction={
           <ResetButton
             ariaLabel={gt("Reset sidebar opacity to default")}
@@ -489,6 +490,9 @@ function FocusPointSurface({
       role="slider"
       tabIndex={0}
       aria-label={gt("Focal point")}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={focus.x}
       aria-valuetext={gt("{x}% from the left, {y}% from the top", { x: focus.x, y: focus.y })}
       className="relative cursor-crosshair touch-none overflow-hidden rounded-md border border-border outline-none select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
       onPointerDown={(event) => {
@@ -675,7 +679,7 @@ export function ChatBackgroundSettingsSection() {
               )
         }
         control={
-          <div className="flex items-center gap-1.5">
+          <div className="flex min-w-0 flex-wrap items-center gap-1.5">
             <Segmented
               label={gt("Background")}
               value={String(backgroundSlot)}

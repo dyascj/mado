@@ -302,7 +302,7 @@ export function renderGhosttySnapshot(options: {
     const top = rowTop(rowIndex);
     const height = rowTop(rowIndex + 1) - top;
 
-    // Default-background cells stay clear; the mount paints that color.
+    // Default-background cells stay clear; the mount paints that color, including an OSC 11 one.
     context.clearRect(0, top, rowWidth, height);
 
     let backgroundStart = 0;

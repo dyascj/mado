@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import {
-  adoptDefaults,
-  DEFAULT_GLASS_APPEARANCE,
-  normalizeGlassAppearance,
-} from "./glassAppearance";
+import { DEFAULT_GLASS_APPEARANCE, normalizeGlassAppearance } from "./glassAppearance";
 
 describe("normalizeGlassAppearance", () => {
   it("falls back to defaults for missing or corrupt storage", () => {
@@ -80,19 +76,6 @@ describe("normalizeGlassAppearance", () => {
       mainPaneGlass: false,
       backgroundEffect: "halftone",
       backgroundScope: "empty",
-    });
-  });
-});
-
-describe("adoptDefaults", () => {
-  it("moves the adopted keys to the new defaults and keeps the rest", () => {
-    const adopted = adoptDefaults({ hue: 30, sidebarOpacity: 0.9, blurRadius: 40 });
-    expect(adopted).toMatchObject({
-      hue: 30,
-      sidebarOpacity: DEFAULT_GLASS_APPEARANCE.sidebarOpacity,
-      blurRadius: DEFAULT_GLASS_APPEARANCE.blurRadius,
-      backgroundEffect: "dither",
-      haze: true,
     });
   });
 });

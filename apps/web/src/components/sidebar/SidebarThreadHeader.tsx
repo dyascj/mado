@@ -1,7 +1,6 @@
 /**
- * Sidebar header: search, project filter, new thread, then pages; the collapsed
- * rail shows the same entries as icons. The scope picker is passed in, and
- * `searchFieldRef` lets its popup anchor to the search field's width.
+ * Sidebar header: search, project filter, new thread, then pages. The scope picker
+ * is passed in, and `searchFieldRef` lets its popup anchor to the search field's width.
  */
 import { useGT } from "gt-react";
 import { SearchIcon, SquarePenIcon, XIcon } from "lucide-react";

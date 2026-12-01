@@ -59,7 +59,7 @@ update_and_build() {
     git remote add upstream https://github.com/pingdotgg/t3code.git
   # Upstream re-points moving tags (nightlies), so let them update.
   git fetch -q --force upstream --tags
-  local latest base
+  local latest base rebased=0
   latest=$(latest_stable)
   base=$(current_base)
 
@@ -71,12 +71,7 @@ update_and_build() {
       git rebase --abort
       fail "$latest conflicts with the fork's changes. Nothing was installed. Resolve the rebase by hand, then run this again."
     fi
-    # Only the fork's owner can push; everyone else keeps the rebase locally.
-    if git push -q --force-with-lease origin glass 2>/dev/null; then
-      say "Pushed the updated fork to GitHub"
-    else
-      say "Rebased locally (no push access to origin)"
-    fi
+    rebased=1
   fi
 
   say "Installing dependencies"
@@ -102,6 +97,16 @@ update_and_build() {
   codesign --force --deep --sign - "$built" 2>/dev/null
   codesign --verify --deep "$built" || fail "The built app failed signature verification."
   say "Built $built"
+
+  # Push the rebase only once it builds, so a broken one never reaches GitHub.
+  # Only the fork's owner can push; everyone else keeps the rebase locally.
+  if (( rebased )); then
+    if git push -q --force-with-lease origin glass 2>/dev/null; then
+      say "Pushed the updated fork to GitHub"
+    else
+      say "Rebased locally (no push access to origin)"
+    fi
+  fi
 }
 
 install_build() {
@@ -135,7 +140,7 @@ install_build() {
       rm -rf "$stamp"
       fail "Backing up the database needs about $(( need_kb / 1048576 )) GB free and only $(( free_kb / 1048576 )) GB is. Free some space and run glass-update.sh --install."
     fi
-    node --no-warnings -e "const {DatabaseSync}=require('node:sqlite'); const db=new DatabaseSync(process.argv[1],{readOnly:true}); db.exec(\"VACUUM INTO '\"+process.argv[2]+\"'\"); db.close()" \
+    node --no-warnings -e "const {DatabaseSync}=require('node:sqlite'); const db=new DatabaseSync(process.argv[1],{readOnly:true}); db.exec(\"VACUUM INTO '\"+process.argv[2].replaceAll(\"'\", \"''\")+\"'\"); db.close()" \
       "$db" "$stamp/statev2.sqlite" || { rm -rf "$stamp"; fail "The database backup failed. Nothing was installed."; }
   fi
   [[ -d "$APP" ]] && mv "$APP" "$stamp/"
