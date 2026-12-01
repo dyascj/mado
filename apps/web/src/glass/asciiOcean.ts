@@ -1411,11 +1411,14 @@ class Renderer {
 
 const STEP = 1 / 60;
 const MAX_STEPS = 4;
+/** Redraws at most 30 times a second; the simulation still steps at 60. */
+const FRAME_MS = 1000 / 30;
 
 /**
  * Runs the ocean on a canvas until the returned stop is called. It pauses
- * while the canvas is out of view, and holds a still frame under reduced motion.
- * Moving the pointer scares fish; clicking splashes.
+ * while the canvas is out of view or the window is hidden or in the
+ * background, and holds a still frame under reduced motion. Moving the
+ * pointer over the chat pane scares fish; clicking there splashes.
  */
 export function startAsciiOcean(canvas: HTMLCanvasElement): () => void {
   const sharkSpecs = Array.from({ length: 5 }, (_, i) => ({
@@ -1429,13 +1432,18 @@ export function startAsciiOcean(canvas: HTMLCanvasElement): () => void {
   let last = 0;
   let acc = 0;
   let visible = true;
+  let windowActive = !document.hidden && document.hasFocus();
   let disposed = false;
+  let blurTimer: ReturnType<typeof setTimeout> | undefined;
 
   const drawStill = () => {
     if (world.time < 4) for (let i = 0; i < 240; i++) world.step(STEP);
     renderer.render(world, STEP);
   };
   const frame = (now: number) => {
+    raf = requestAnimationFrame(frame);
+    // A small allowance keeps 60 and 120 Hz displays on every second or fourth frame.
+    if (now - last < FRAME_MS - 2) return;
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     acc += dt * SPEED;
@@ -1447,11 +1455,10 @@ export function startAsciiOcean(canvas: HTMLCanvasElement): () => void {
     }
     if (steps === MAX_STEPS) acc = 0;
     renderer.render(world, dt);
-    raf = requestAnimationFrame(frame);
   };
   const schedule = () => {
     cancelAnimationFrame(raf);
-    if (disposed || !visible || reducedMotion.matches) return;
+    if (disposed || !visible || !windowActive || reducedMotion.matches) return;
     last = performance.now();
     raf = requestAnimationFrame(frame);
   };
@@ -1460,13 +1467,28 @@ export function startAsciiOcean(canvas: HTMLCanvasElement): () => void {
     if (rect.width < 1 || rect.height < 1) return;
     renderer.resize(rect.width, rect.height, Math.min(window.devicePixelRatio || 1, 2));
     world.resize(rect.width, rect.height, renderer.cw, renderer.ch);
-    if (reducedMotion.matches) drawStill();
+    // Resizing clears the canvas, so a paused ocean redraws its still frame.
+    if (reducedMotion.matches || !windowActive) drawStill();
   };
+  // Only the pane the ocean sits in counts, not dialogs or menus drawn over it.
   const toLocal = (event: PointerEvent) => {
     const rect = canvas.getBoundingClientRect();
     const x = event.clientX - rect.left;
     const y = event.clientY - rect.top;
-    return { x, y, inside: x >= 0 && y >= 0 && x <= rect.width && y <= rect.height };
+    const inPane =
+      event.target instanceof Node && (canvas.parentElement?.contains(event.target) ?? false);
+    return { x, y, inside: inPane && x >= 0 && y >= 0 && x <= rect.width && y <= rect.height };
+  };
+  const syncWindowActive = () => {
+    clearTimeout(blurTimer);
+    // Focus moving into an embedded frame still counts as this window.
+    windowActive = !document.hidden && document.hasFocus();
+    schedule();
+  };
+  const onWindowBlur = () => {
+    world.pointer.active = false;
+    clearTimeout(blurTimer);
+    blurTimer = setTimeout(syncWindowActive, 0);
   };
   const onMotionPreference = () => {
     if (reducedMotion.matches) {
@@ -1498,7 +1520,9 @@ export function startAsciiOcean(canvas: HTMLCanvasElement): () => void {
   window.addEventListener("pointermove", onPointerMove, { passive: true });
   window.addEventListener("pointerdown", onPointerDown, { passive: true });
   document.documentElement.addEventListener("pointerleave", onPointerLeave);
-  window.addEventListener("blur", onPointerLeave);
+  window.addEventListener("blur", onWindowBlur);
+  window.addEventListener("focus", syncWindowActive);
+  document.addEventListener("visibilitychange", syncWindowActive);
   resize();
   void document.fonts?.load(`600 16px ${renderer.fontFamily}`).then(() => {
     if (!disposed && reducedMotion.matches) drawStill();
@@ -1514,6 +1538,9 @@ export function startAsciiOcean(canvas: HTMLCanvasElement): () => void {
     window.removeEventListener("pointermove", onPointerMove);
     window.removeEventListener("pointerdown", onPointerDown);
     document.documentElement.removeEventListener("pointerleave", onPointerLeave);
-    window.removeEventListener("blur", onPointerLeave);
+    window.removeEventListener("blur", onWindowBlur);
+    window.removeEventListener("focus", syncWindowActive);
+    document.removeEventListener("visibilitychange", syncWindowActive);
+    clearTimeout(blurTimer);
   };
 }
