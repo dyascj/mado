@@ -1,26 +1,59 @@
 /* Glass: shell. The app frame after the reference design:
-   the sidebar and its icon rail, menus, tooltips, toasts, the command bar, settings,
+   the glass tokens, sidebar rows, menus, tooltips, toasts, the command bar,
    right panels, and diff colors. This file is inlined before the rest of
    index.css, so rules that compete with an index.css rule carry an extra `html`
    (or `:root`) for specificity. Tailwind utilities live in a layer and lose to
    these unlayered rules without help. */
 
-/* Tokens. Region strokes are the text color at 7%; selection fills are
-   10% in dark and 6% in light; focus rings use the reference accent.
-   Imported themes keep their own palette. */
+/* Tokens. One glass model in both themes: the theme tint at a set alpha over
+   a 24px blur, light tint in light mode and dark tint in dark.
+   --glass-fill: floating and inline glass (menus, tooltips, popovers, the
+     command bar, the composer, cards, banners, glass buttons).
+   --glass-fill-strong: dense reading surfaces (dialogs, Settings, the peek).
+   Light glass carries more tint so dark text keeps its contrast over busy art.
+   One hairline for every edge and a strong one for hover and focus; 8px
+   corners on controls and 12px on surfaces. Selection fills are 10% in dark
+   and 6% in light; focus rings use the accent blue, darker in light mode for
+   3:1. Imported themes keep their own palette. */
 html:root {
-  --glass-stroke: color-mix(in srgb, var(--foreground) 7%, transparent);
-  --glass-selection: color-mix(in srgb, var(--foreground) 10%, transparent);
-  --glass-row-selected: var(--glass-selection);
-  --glass-accent: #459bf7;
-}
-html:root:not(.dark) {
+  --glass-tint: var(--theme-base-light);
+  --glass-fill-alpha: 72%;
+  --glass-fill-strong-alpha: 88%;
+  --glass-fill: color-mix(in srgb, var(--glass-tint) var(--glass-fill-alpha), transparent);
+  --glass-fill-strong: color-mix(
+    in srgb,
+    var(--glass-tint) var(--glass-fill-strong-alpha),
+    transparent
+  );
+  --glass-blur-radius: 24px;
+  --glass-scrim: rgb(0 0 0 / 20%);
+  --glass-hairline-alpha: 8%;
+  --glass-hairline: color-mix(in srgb, var(--foreground) var(--glass-hairline-alpha), transparent);
+  --glass-hairline-strong: color-mix(in srgb, var(--foreground) 20%, transparent);
+  --glass-radius-control: 8px;
+  --glass-radius-surface: 12px;
   --glass-selection: color-mix(in srgb, var(--foreground) 6%, transparent);
+  --glass-row-hover: color-mix(in srgb, var(--foreground) 5%, transparent);
+  --glass-row-selected: var(--glass-selection);
+  --glass-accent: light-dark(#1a66c9, #459bf7);
+}
+html.dark:root {
+  /* A touch of white lifts a black canvas so the glass never reads as a hole. */
+  --glass-tint: color-mix(in srgb, var(--theme-base-dark) 95%, white);
+  --glass-fill-alpha: 55%;
+  --glass-fill-strong-alpha: 82%;
+  --glass-scrim: rgb(0 0 0 / 40%);
+  --glass-selection: color-mix(in srgb, var(--foreground) 10%, transparent);
+}
+/* An imported theme tints glass with its own canvas, except on macOS, where
+   the canvas is clear and the theme base stands in. */
+html[data-theme-id]:not([data-theme-id=""]):not(.electron-mac):root {
+  --glass-tint: var(--background);
 }
 html:root:is(:not([data-theme-id]), [data-theme-id=""]),
 html:root:is(:not([data-theme-id]), [data-theme-id=""]) [data-app-sidebar] {
-  --border: var(--glass-stroke);
-  --sidebar-border: var(--glass-stroke);
+  --border: var(--glass-hairline);
+  --sidebar-border: var(--glass-hairline);
   --ring: var(--glass-accent);
 }
 
@@ -53,17 +86,14 @@ html:root {
   --diffs-deletion-color-override: var(--diff-deletion);
 }
 
-/* Sidebar rows and the icon rail: 6px corners, text at 50% that lifts to full
-   on a 10% hover, the selection fill when current, and icons in the row's own
-   color at a 1.75 stroke. Rail icons press in slightly. */
+/* Sidebar rows: control corners, text at 50% that lifts to full on a 10%
+   hover, the selection fill when current, and icons in the row's own color at
+   a 1.75 stroke. Icon buttons press in slightly. */
 [data-app-sidebar] [data-slot="sidebar-menu"] {
   gap: 1px;
 }
-[data-slot="sidebar"][data-state="collapsed"] [data-app-sidebar] [data-slot="sidebar-menu"] {
-  gap: 0.375rem;
-}
 [data-app-sidebar] [data-slot="sidebar-menu-button"] {
-  border-radius: 0.375rem;
+  border-radius: var(--glass-radius-control);
   color: color-mix(in srgb, var(--foreground) 50%, transparent);
   transition:
     background-color var(--motion-feedback-duration) var(--motion-ease-out),
@@ -140,8 +170,8 @@ html :is([data-slot="select-item"], [data-slot="combobox-item"])[data-highlighte
   opacity: 1;
 }
 
-/* Popovers and tooltips: no inner top highlight. Tooltips take the popover
-   glass in dark and its 10% hairline in both themes. */
+/* Popovers and tooltips: no inner top highlight. Tooltips take the floating
+   glass and the hairline. */
 [data-slot="popover-popup"]::before,
 [data-slot="tooltip-popup"]::before {
   display: none;
@@ -149,15 +179,15 @@ html :is([data-slot="select-item"], [data-slot="combobox-item"])[data-highlighte
 [data-slot="tooltip-popup"] {
   border-color: var(--glass-hairline);
 }
-.dark [data-slot="tooltip-popup"]:not(.dropdown-glass) {
-  background: linear-gradient(var(--glass-fill-faint), var(--glass-fill-faint)), var(--glass-smoke);
-  -webkit-backdrop-filter: blur(24px);
-  backdrop-filter: blur(24px);
+[data-slot="tooltip-popup"]:not(.dropdown-glass) {
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: blur(var(--glass-blur-radius));
+  backdrop-filter: blur(var(--glass-blur-radius));
 }
 
-/* Toasts: 12px corners on the same glass. */
+/* Toasts: surface corners on the same glass. */
 [data-slot="toast-viewport"] > .dropdown-glass {
-  border-radius: 0.75rem;
+  border-radius: var(--glass-radius-surface);
 }
 
 /* The command bar: 560px wide, 12% from the top, 32px rows, and the selection

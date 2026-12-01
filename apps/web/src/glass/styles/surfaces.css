@@ -1,0 +1,278 @@
+/* Glass: surfaces. Floating surfaces, the composer, and motion, after the
+   reference design: the shared glass fills (tokens in shell.css) in both
+   themes, hairline borders, and one motion language. Surfaces arrive with a
+   short drift and leave at once; feedback is quick. This file is inlined at
+   the end of index.css, so it wins ties with rules there. */
+:root {
+  --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-surface-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-feedback-duration: 120ms;
+}
+
+/* Stock glass parts (glass buttons such as scroll to bottom, the selection
+   toolbar, error and status banners): the shared fill instead of 80% of the
+   canvas, which on a black canvas paints an opaque band over the chat. The
+   utilities read these variables, and alert-glass marks its fill important. */
+:root :is(.surface-glass, .alert-glass) {
+  --background: var(--glass-tint);
+  --glass-opacity: var(--glass-fill-alpha);
+  --glass-blur: var(--glass-blur-radius);
+}
+
+/* Popovers, menus, selects, and comboboxes. */
+.dropdown-glass {
+  background: var(--glass-fill) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur-radius));
+  backdrop-filter: blur(var(--glass-blur-radius));
+  border: 1px solid var(--glass-hairline);
+}
+/* Glass fields (input groups) firm up their hairline on focus. */
+.dropdown-glass:has(input:focus-visible, textarea:focus-visible) {
+  border-color: var(--glass-hairline-strong);
+}
+/* A panel popover is a bare frame around its own card, so it is left out. */
+:is(
+  [data-slot="menu-popup"],
+  [data-slot="popover-popup"].dropdown-glass,
+  [data-slot="select-popup"] .dropdown-glass,
+  [data-slot="combobox-popup"]
+):not([data-slot="tooltip-popup"]) {
+  border-radius: var(--glass-radius-surface);
+  box-shadow:
+    0 20px 25px -5px rgb(0 0 0 / 10%),
+    0 8px 10px -6px rgb(0 0 0 / 10%);
+}
+:is(
+  [data-slot="menu-item"],
+  [data-slot="menu-checkbox-item"],
+  [data-slot="menu-radio-item"],
+  [data-slot="menu-sub-trigger"],
+  [data-slot="select-item"],
+  [data-slot="combobox-item"]
+) {
+  border-radius: var(--glass-radius-control);
+  font-size: var(--text-tab);
+  transition: background-color var(--motion-feedback-duration) var(--motion-ease-out);
+}
+:is(
+  [data-slot="menu-item"],
+  [data-slot="menu-checkbox-item"],
+  [data-slot="menu-radio-item"],
+  [data-slot="menu-sub-trigger"],
+  [data-slot="select-item"],
+  [data-slot="combobox-item"]
+):hover {
+  background-color: var(--glass-row-hover);
+}
+:is(
+  [data-slot="menu-item"],
+  [data-slot="menu-checkbox-item"],
+  [data-slot="menu-radio-item"],
+  [data-slot="menu-sub-trigger"],
+  [data-slot="select-item"],
+  [data-slot="combobox-item"]
+)[data-highlighted] {
+  background-color: var(--glass-row-selected);
+}
+/* Destructive rows (Delete) keep their red when highlighted. */
+:is(
+    [data-slot="menu-item"],
+    [data-slot="menu-checkbox-item"],
+    [data-slot="menu-radio-item"],
+    [data-slot="menu-sub-trigger"],
+    [data-slot="select-item"],
+    [data-slot="combobox-item"]
+  )[data-highlighted]:not([data-variant="destructive"]) {
+  color: var(--foreground);
+}
+[data-slot="menu-separator"] {
+  background-color: var(--glass-hairline);
+}
+[data-slot="menu-shortcut"] {
+  font-size: var(--text-2xs);
+  color: color-mix(in srgb, var(--foreground) 40%, transparent);
+  letter-spacing: normal;
+}
+
+/* The command bar: dialog glass over the dialog scrim (below), so it reads as
+   a surface on busy art. */
+[data-slot="command-dialog-popup"] {
+  border: 1px solid var(--glass-hairline) !important;
+  border-radius: var(--glass-radius-surface) !important;
+  box-shadow: 0 25px 50px -12px rgb(0 0 0 / 25%) !important;
+}
+[data-slot="command-item"] {
+  border-radius: var(--glass-radius-control);
+}
+[data-slot="command-item"][data-highlighted] {
+  background-color: var(--glass-row-selected) !important;
+}
+
+/* Dialogs, alert dialogs, and the command bar: a plain scrim. Dialog glass
+   (dialogs, the command bar, Settings and Usage, the theme editor, standalone
+   pages) takes the strong fill, since it holds pages of text. Media dialogs
+   (image and HTML previews) keep their own darker scrim and stay frameless. */
+.dialog-backdrop {
+  background: var(--glass-scrim) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.dialog-glass {
+  background: var(--glass-fill-strong) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur-radius));
+  backdrop-filter: blur(var(--glass-blur-radius));
+}
+:is([data-slot="dialog-popup"], [data-slot="alert-dialog-popup"]).dialog-glass {
+  border-radius: var(--glass-radius-surface);
+  border-color: var(--glass-hairline);
+  box-shadow: 0 25px 50px -12px rgb(0 0 0 / 25%);
+}
+
+/* Settings and Usage open as one large modal (AppRouteModal), full bleed on phones. */
+@media (max-width: 639px) {
+  :root [data-slot="dialog-popup"][data-app-modal].dialog-glass {
+    border-radius: 0;
+  }
+}
+
+/* The composer: the floating glass with a hairline that firms up on focus.
+   The fill carries its own alpha, so the utilities paint it at full opacity. */
+[data-slot="composer-shell"] {
+  --chat-composer-glass-surface: var(--glass-fill);
+  --chat-composer-outline: var(--glass-hairline);
+  --chat-composer-highlight: transparent;
+  --glass-opacity: 100%;
+  --glass-blur: var(--glass-blur-radius);
+  --glass-saturation: 1;
+  --placeholder: color-mix(in srgb, var(--foreground) 40%, transparent);
+  --message-action: var(--color-white);
+  --message-action-foreground: var(--color-black);
+  --message-action-hover: color-mix(in srgb, var(--color-white) 90%, transparent);
+}
+[data-slot="composer-shell"]:focus-within {
+  --chat-composer-outline: var(--glass-hairline-strong);
+}
+html:not(.dark) [data-slot="composer-shell"] {
+  --message-action: var(--foreground);
+  --message-action-foreground: var(--theme-base-light);
+  --message-action-hover: color-mix(in srgb, var(--foreground) 90%, transparent);
+}
+html:not(.dark) [data-slot="composer-host"] {
+  box-shadow:
+    0 6px 24px color-mix(in srgb, var(--foreground) 9%, transparent),
+    0 2px 6px color-mix(in srgb, var(--foreground) 6%, transparent);
+}
+
+/* Cards that wear the composer's glass: like the agent tree. */
+.glass-card {
+  border-radius: var(--glass-radius-surface);
+  border: 1px solid var(--glass-hairline);
+  background: var(--glass-fill);
+  box-shadow: inset 0 1px rgb(255 255 255 / 3%);
+  -webkit-backdrop-filter: blur(var(--glass-blur-radius));
+  backdrop-filter: blur(var(--glass-blur-radius));
+}
+html:not(.dark) .glass-card {
+  box-shadow:
+    0 6px 24px color-mix(in srgb, var(--foreground) 6%, transparent),
+    0 2px 6px color-mix(in srgb, var(--foreground) 4%, transparent);
+}
+
+/* Motion. Popups slide in from their anchor at full size; nothing waits on a close. */
+@keyframes surface-open {
+  from {
+    opacity: 0;
+    transform: translate(var(--surface-shift, 0), var(--surface-lift, 0));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes dialog-open {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes scrim-open {
+  from {
+    opacity: 0;
+  }
+}
+:is(
+  [data-slot="menu-popup"],
+  [data-slot="popover-popup"],
+  [data-slot="select-popup"],
+  [data-slot="combobox-popup"]
+) {
+  transition: none !important;
+}
+:is(
+  [data-slot="menu-popup"],
+  [data-slot="popover-popup"],
+  [data-slot="select-popup"],
+  [data-slot="combobox-popup"]
+):not([data-ending-style]) {
+  animation: surface-open 170ms var(--motion-surface-ease) backwards;
+}
+[data-side="bottom"] {
+  --surface-lift: -8px;
+}
+[data-side="top"] {
+  --surface-lift: 8px;
+}
+[data-side="right"] {
+  --surface-shift: -8px;
+}
+[data-side="left"] {
+  --surface-shift: 8px;
+}
+:is(
+  [data-slot="dialog-popup"],
+  [data-slot="alert-dialog-popup"],
+  [data-slot="command-dialog-popup"]
+) {
+  transition: none !important;
+}
+:is(
+  [data-slot="dialog-popup"],
+  [data-slot="alert-dialog-popup"],
+  [data-slot="command-dialog-popup"]
+):not([data-ending-style]) {
+  animation: dialog-open 200ms var(--motion-surface-ease) backwards;
+}
+:is(
+  [data-slot="dialog-backdrop"],
+  [data-slot="alert-dialog-backdrop"],
+  [data-slot="command-dialog-backdrop"]
+) {
+  transition: none !important;
+}
+:is(
+  [data-slot="dialog-backdrop"],
+  [data-slot="alert-dialog-backdrop"],
+  [data-slot="command-dialog-backdrop"]
+):not([data-ending-style]) {
+  animation: scrim-open 160ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(
+    [data-slot="menu-popup"],
+    [data-slot="popover-popup"],
+    [data-slot="select-popup"],
+    [data-slot="combobox-popup"],
+    [data-slot="dialog-popup"],
+    [data-slot="alert-dialog-popup"],
+    [data-slot="command-dialog-popup"],
+    [data-slot="dialog-backdrop"],
+    [data-slot="alert-dialog-backdrop"],
+    [data-slot="command-dialog-backdrop"]
+  ) {
+    animation: none !important;
+  }
+}

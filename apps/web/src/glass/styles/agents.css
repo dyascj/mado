@@ -136,5 +136,5 @@
   border-color: color-mix(in srgb, var(--color-activity) 45%, transparent);
 }
 .glass-card[data-agent-card]:has(> button:first-child:hover) {
-  border-color: color-mix(in srgb, var(--foreground) 22%, transparent);
+  border-color: var(--glass-hairline-strong);
 }

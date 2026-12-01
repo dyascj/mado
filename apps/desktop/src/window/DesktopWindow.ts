@@ -176,7 +176,7 @@ function getInitialWindowBackgroundColor(shouldUseDarkColors: boolean): string {
 }
 
 // macOS glass: the window stays clear so the WindowServer blur shows through,
-// and the renderer paints a translucent tint over it in dark mode.
+// and the renderer paints a translucent tint over it in light and dark mode.
 function getMainWindowBackgroundColor(
   shouldUseDarkColors: boolean,
   platform: NodeJS.Platform,

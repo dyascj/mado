@@ -7,7 +7,7 @@
 /* User messages: a content 10% bubble, right aligned with a 3.5rem gutter. */
 [data-user-message-bubble] {
   max-width: min(calc(100% - 3.5rem), 36rem);
-  border-radius: 0.75rem;
+  border-radius: var(--glass-radius-surface);
   padding: 0.5rem 0.75rem;
 }
 /* The extra :root outranks the prose line height below. */
@@ -81,7 +81,8 @@ html:not([data-theme-id]) [data-user-message-bubble="queued"] {
 :root .chat-markdown hr {
   margin: 1.5rem 0;
   border: 0;
-  border-top: 1px solid color-mix(in srgb, var(--contrast-foreground) 10%, transparent);
+  border-top: 1px solid
+    color-mix(in srgb, var(--contrast-foreground) var(--glass-hairline-alpha), transparent);
 }
 
 /* Reasoning reads as a muted aside. */
@@ -120,12 +121,13 @@ html:not([data-theme-id]) .chat-markdown :not(pre) > code {
   font-size: 0.8em;
 }
 
-/* Code blocks and tables: a content 6% panel, 10px corners, a hairline under
+/* Code blocks and tables: a content 6% panel, surface corners, a hairline under
    the header. Named themes keep their code tokens (their rules outrank these). */
 :root .chat-markdown .chat-markdown-codeblock,
 :root .chat-markdown pre {
-  border: 1px solid color-mix(in srgb, var(--contrast-foreground) 10%, transparent);
-  border-radius: 10px;
+  border: 1px solid
+    color-mix(in srgb, var(--contrast-foreground) var(--glass-hairline-alpha), transparent);
+  border-radius: var(--glass-radius-surface);
   background-color: color-mix(in srgb, var(--contrast-foreground) 6%, transparent);
 }
 :root .chat-markdown .chat-markdown-codeblock pre {
@@ -138,7 +140,7 @@ html:not([data-theme-id]) .chat-markdown :not(pre) > code {
 :root .chat-markdown .chat-markdown-codeblock-header {
   min-height: 2.25rem;
   align-items: center;
-  border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, currentColor var(--glass-hairline-alpha), transparent);
   padding: 0.375rem 0.375rem 0.375rem 0.75rem;
 }
 :root .chat-markdown .chat-markdown-codeblock-header > span:first-child {
@@ -146,8 +148,9 @@ html:not([data-theme-id]) .chat-markdown :not(pre) > code {
   font-weight: 500;
 }
 :root .chat-markdown .chat-markdown-table-container > :first-child {
-  border: 1px solid color-mix(in srgb, var(--contrast-foreground) 10%, transparent);
-  border-radius: 10px;
+  border: 1px solid
+    color-mix(in srgb, var(--contrast-foreground) var(--glass-hairline-alpha), transparent);
+  border-radius: var(--glass-radius-surface);
   background-color: color-mix(in srgb, var(--contrast-foreground) 6%, transparent);
 }
 :root .chat-markdown :is(th, td) {
@@ -266,7 +269,8 @@ html:not([data-theme-id])
 /* Expanded work hangs off a rail under the group's icon. */
 :is([data-activity-details], [data-expanded-tool-group]) {
   margin-inline-start: calc(0.875rem - 0.5px);
-  border-inline-start: 1px solid color-mix(in srgb, var(--contrast-foreground) 14%, transparent);
+  border-inline-start: 1px solid
+    color-mix(in srgb, var(--contrast-foreground) var(--glass-hairline-alpha), transparent);
   padding-inline-start: 0.5rem;
 }
 
@@ -668,20 +672,6 @@ html:not([data-theme-id])
     opacity: 0;
     transform: scale(3.5);
   }
-}
-
-/* Changed files: the same content 6% panel; the sticky header frosts what
-   scrolls beneath it instead of painting an opaque bar. */
-html:not([data-theme-id]) [data-changed-files-state] {
-  border: 1px solid color-mix(in srgb, var(--contrast-foreground) 10%, transparent);
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--contrast-foreground) 6%, transparent);
-}
-html:not([data-theme-id]) [data-changed-files-header] {
-  border-radius: 9px 9px 0 0;
-  background: none;
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
 }
 
 @media (prefers-reduced-motion: reduce) {

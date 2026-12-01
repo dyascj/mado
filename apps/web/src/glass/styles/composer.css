@@ -1,17 +1,12 @@
-/* Glass: composer. The prompt's placeholder and
-   selection, the toolbar's plan pill and effort tiles, approval buttons, and the
-   @ / slash menu rows. The composer glass itself lives in index.css. Every
-   animation here is one-shot. */
+/* Glass: composer. The prompt's placeholder and selection, the effort menu's
+   tiles, approval buttons, and the @ / slash menu rows. The composer glass
+   itself lives in surfaces.css. Every animation here is one-shot. */
 
 [data-slot="composer-shell"] {
   --composer-mention: #38bdf8;
-  --composer-plan-color: #fde047;
-  --composer-plan-glow: #facc15d9;
 }
 html:not(.dark) [data-slot="composer-shell"] {
   --composer-mention: #0284c7;
-  --composer-plan-color: #ca8a04;
-  --composer-plan-glow: #ca8a048c;
 }
 
 /* The row under the card (permissions, branch) sits bare on the glass. Upstream
@@ -28,82 +23,7 @@ html:not(.dark) [data-slot="composer-shell"] {
   color: color-mix(in srgb, var(--foreground) 40%, transparent);
 }
 [data-slot="composer-shell"] .composer-tiptap ::selection {
-  background: color-mix(in srgb, #459bf7 30%, transparent);
-}
-
-/* Plan mode: a yellow pill. Turning it on runs a halo, a sheen across the pill
-   and a shimmer over its label, once. */
-[data-composer-plan-toggle][aria-pressed="true"] {
-  background-color: color-mix(in srgb, #fde047 12%, transparent);
-  color: color-mix(in srgb, #fef08a 90%, transparent);
-  animation: composer-mode-halo 2.4s ease-out 0.15s backwards;
-}
-[data-composer-plan-toggle][aria-pressed="true"]:hover {
-  background-color: color-mix(in srgb, #fde047 18%, transparent);
-}
-html:not(.dark) [data-composer-plan-toggle][aria-pressed="true"] {
-  color: #a16207;
-}
-[data-composer-plan-toggle][aria-pressed="true"]::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  /* The band sits in the middle third, so it is out of view at both ends. */
-  background: linear-gradient(
-      105deg,
-      transparent 40%,
-      color-mix(in srgb, var(--composer-plan-color) 32%, transparent) 48.5%,
-      color-mix(in srgb, var(--composer-plan-glow) 28%, transparent) 51.5%,
-      transparent 60%
-    )
-    no-repeat;
-  background-size: 300% 100%;
-  animation: composer-mode-sheen 1.1s cubic-bezier(0.4, 0, 0.2, 1) 0.3s both;
-}
-[data-composer-plan-toggle][aria-pressed="true"] [data-composer-control-label] {
-  background-image: linear-gradient(
-    100deg,
-    currentColor 0 40%,
-    color-mix(in srgb, currentColor 25%, white) 50%,
-    currentColor 60% 100%
-  );
-  background-size: 300% 100%;
-  background-position: 0 0;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: composer-mode-shimmer 0.9s ease-out;
-}
-@keyframes composer-mode-shimmer {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: 0 0;
-  }
-}
-@keyframes composer-mode-sheen {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: 0 0;
-  }
-}
-@keyframes composer-mode-halo {
-  0%,
-  100% {
-    box-shadow:
-      0 0 #0000,
-      0 0 #0000;
-  }
-  25% {
-    box-shadow:
-      0 0 0 1px color-mix(in srgb, var(--composer-plan-glow) 60%, transparent),
-      0 0 24px 3px color-mix(in srgb, var(--composer-plan-glow) 38%, transparent);
-  }
+  background: color-mix(in srgb, var(--glass-accent) 30%, transparent);
 }
 
 /* Effort menu: the top levels (ultrathink, max) fill a tile field while
@@ -260,11 +180,12 @@ html:not(.dark) [data-composer-plan-toggle][aria-pressed="true"] {
   box-shadow: none;
 }
 
-/* Code blocks typed into the prompt: the transcript's 6% panel, 10px corners,
-   and a hairline under the language picker. Named themes keep their own. */
+/* Code blocks typed into the prompt: the transcript's 6% panel, control
+   corners to sit inside the composer's, and a hairline under the language
+   picker. Named themes keep their own. */
 html:not([data-theme-id]) .composer-tiptap .chat-markdown-codeblock {
   border: 1px solid var(--glass-hairline);
-  border-radius: 10px;
+  border-radius: var(--glass-radius-control);
   background-color: color-mix(in srgb, var(--foreground) 6%, transparent);
 }
 html:not([data-theme-id]) .composer-tiptap .chat-markdown-codeblock-header {
@@ -286,36 +207,15 @@ html:not([data-theme-id]) .composer-tiptap .chat-markdown-codeblock-header {
   color: var(--composer-mention);
 }
 
+/* Reduced motion: no drawer rise and no effort flourish. A still tile field
+   would sit under the label for good, so it is hidden instead. */
 @media (prefers-reduced-motion: reduce) {
-  [data-composer-plan-toggle][aria-pressed="true"],
-  [data-composer-plan-toggle][aria-pressed="true"]::before,
-  [data-composer-plan-toggle][aria-pressed="true"] [data-composer-control-label],
-  [data-chat-composer-top-drawer] {
-    animation: none;
+  [data-chat-composer-top-drawer],
+  [data-slot="menu-radio-item"][data-effort-tone]::after {
+    animation: none !important;
   }
   .composer-effort-tiles {
-    transition: none;
-  }
-  [data-effort-tone]:is(:hover, :focus-visible, [data-highlighted], [data-checked])
-    .composer-effort-tiles {
-    animation: none;
-    opacity: 0.72;
-    visibility: visible;
-  }
-  [data-effort-tone]:is(:hover, :focus-visible, [data-highlighted], [data-checked])
-    .composer-effort-tiles
-    > [data-filled] {
-    animation: none;
-    background-color: var(--composer-effort-color);
-  }
-  [data-slot="menu-radio-item"][data-effort-tone]:is(
-      :hover,
-      :focus-visible,
-      [data-highlighted],
-      [data-checked]
-    )::after {
-    animation: none;
-    opacity: 0.42;
+    display: none;
   }
 }
 
