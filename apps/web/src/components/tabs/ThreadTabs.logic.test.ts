@@ -10,7 +10,6 @@ import {
   EMPTY_TAB_HISTORY,
   forgetTabs,
   pinnedFirst,
-  projectRuns,
   renameTabKey,
   stepTabHistory,
   tabForJump,
@@ -154,21 +153,5 @@ describe("renameTabKey", () => {
   it("swaps a draft key for its thread in place without duplicates", () => {
     expect(renameTabKey(["a", "draft:1", "b"], "draft:1", "t")).toEqual(["a", "t", "b"]);
     expect(renameTabKey(["t", "draft:1"], "draft:1", "t")).toEqual(["t"]);
-  });
-});
-
-describe("projectRuns", () => {
-  it("groups consecutive tabs of one project", () => {
-    const runs = projectRuns([
-      { key: "1", projectKey: "p" },
-      { key: "2", projectKey: "p" },
-      { key: "3", projectKey: "q" },
-      { key: "4", projectKey: "p" },
-    ]);
-    expect(runs.map((run) => [run.projectKey, run.items.length])).toEqual([
-      ["p", 2],
-      ["q", 1],
-      ["p", 1],
-    ]);
   });
 });

@@ -331,22 +331,6 @@ export function TranslucencySettingsSection() {
           />
         }
       />
-      <SettingsRow
-        title={gt("Project rail")}
-        description={gt(
-          "A column of project icons beside the sidebar. Pick one to show only that project's tabs and threads.",
-        )}
-        resetAction={
-          <ResetButton ariaLabel={gt("Reset project rail to default")} keys={["projectRail"]} />
-        }
-        control={
-          <Switch
-            aria-label={gt("Project rail")}
-            checked={a.projectRail}
-            onCheckedChange={(projectRail) => updateGlassAppearance({ projectRail })}
-          />
-        }
-      />
     </SettingsSection>
   );
 }

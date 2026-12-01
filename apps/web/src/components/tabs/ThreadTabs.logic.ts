@@ -155,22 +155,6 @@ export function renameTabKey(keys: readonly string[], from: string, to: string):
 }
 
 /**
- * Consecutive tabs from the same project form a run. Each run with more than
- * one project in the strip gets a group chip in front of it.
- */
-export function projectRuns<T extends { readonly key: string; readonly projectKey: string }>(
-  items: readonly T[],
-): Array<{ readonly projectKey: string; readonly items: T[] }> {
-  const runs: Array<{ projectKey: string; items: T[] }> = [];
-  for (const item of items) {
-    const last = runs[runs.length - 1];
-    if (last && last.projectKey === item.projectKey) last.items.push(item);
-    else runs.push({ projectKey: item.projectKey, items: [item] });
-  }
-  return runs;
-}
-
-/**
  * Rename commit rule: trim, reject empty (the caller toasts), and skip the
  * mutation when nothing changed.
  */

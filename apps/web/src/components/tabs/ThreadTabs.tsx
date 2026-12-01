@@ -22,7 +22,6 @@ import { useNavigate, useParams, useRouter } from "@tanstack/react-router";
 import * as Schema from "effect/Schema";
 import { msg, useGT, useMessages } from "gt-react";
 import {
-  ChevronDownIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   CircleAlertIcon,
@@ -40,7 +39,6 @@ import {
   XIcon,
 } from "lucide-react";
 import {
-  Fragment,
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
@@ -111,7 +109,6 @@ import {
   neighborKey,
   orderTabKeys,
   pinnedFirst,
-  projectRuns,
   resolveRenameCommit,
   tabForJump,
   tabsToClose,
@@ -210,8 +207,6 @@ export function ThreadTabs() {
   const openKeys = useWorkspaceTabsStore((state) => state.open);
   const pinnedKeys = useWorkspaceTabsStore((state) => state.pinned);
   const seeded = useWorkspaceTabsStore((state) => state.seeded);
-  const groupLabels = useWorkspaceTabsStore((state) => state.groupLabels);
-  const collapsedGroups = useWorkspaceTabsStore((state) => state.collapsedGroups);
 
   const routeThreadRef = useParams({
     strict: false,
@@ -338,7 +333,6 @@ export function ThreadTabs() {
   };
 
   const pinnedSet = new Set(pinnedKeys);
-  const collapsedSet = new Set(collapsedGroups);
   const stripKeys = pinnedFirst(
     activeKey !== null && !openKeys.includes(activeKey) ? [...openKeys, activeKey] : openKeys,
     pinnedSet,
@@ -353,17 +347,10 @@ export function ThreadTabs() {
         pinnedSet.has(item.key) ||
         scopedProjectKeys.has(item.projectKey),
     );
-  const pinnedItems = allItems.filter((item) => pinnedSet.has(item.key));
-  const unpinnedItems = allItems.filter((item) => !pinnedSet.has(item.key));
-  // Project groups show once the strip mixes projects.
-  const grouped = new Set(unpinnedItems.map((item) => item.projectKey)).size > 1;
-  const runs = grouped ? projectRuns(unpinnedItems) : [];
-  const runStartByKey = new Map(runs.map((run) => [run.items[0]!.key, run]));
+  // Pinned tabs sit first; everything else keeps the order you gave it.
   const items = [
-    ...pinnedItems,
-    ...unpinnedItems.filter(
-      (item) => !grouped || !collapsedSet.has(item.projectKey) || item.key === activeKey,
-    ),
+    ...allItems.filter((item) => pinnedSet.has(item.key)),
+    ...allItems.filter((item) => !pinnedSet.has(item.key)),
   ];
   const keys = items.map((item) => item.key);
   // Holding the modifier shows which number reaches each tab; 9 is always the last one.
@@ -493,7 +480,6 @@ export function ThreadTabs() {
       }
     });
   };
-  const [renamingGroup, setRenamingGroup] = useState<string | null>(null);
 
   const { openMenu: openThreadMenu } = useThreadActionMenu({
     threadRef: null,
@@ -563,40 +549,6 @@ export function ThreadTabs() {
       onExtra: onTabAction,
       canShareWithGuest: appAtomRegistry.get(canShareWithGuestAtom(item.ref.environmentId)),
     });
-  };
-
-  const showGroupMenu = (event: ReactMouseEvent, projectKey: string) => {
-    event.preventDefault();
-    event.stopPropagation();
-    const api = readLocalApi();
-    if (!api) return;
-    const store = useWorkspaceTabsStore.getState();
-    const groupItems = unpinnedItems.filter((item) => item.projectKey === projectKey);
-    void api.contextMenu
-      .show(
-        [
-          { id: "rename", label: gt("Rename group") },
-          ...(store.groupLabels[projectKey]
-            ? [{ id: "reset", label: gt("Use the project name") }]
-            : []),
-          {
-            id: "collapse",
-            label: store.collapsedGroups.includes(projectKey)
-              ? gt("Expand group")
-              : gt("Collapse group"),
-          },
-          { id: "close", label: gt("Close group") },
-        ],
-        { x: event.clientX, y: event.clientY },
-      )
-      .then((action) => {
-        if (action === "rename") setRenamingGroup(projectKey);
-        if (action === "reset") store.setGroupLabel(projectKey, null);
-        if (action === "collapse") store.toggleGroupCollapsed(projectKey);
-        if (action === "close") {
-          close(groupItems.filter((item) => item.kind === "thread" || !item.hasContent));
-        }
-      });
   };
 
   // Keyboard: the strip owns new, close, cycling, Mod+1..9 and back/forward
@@ -806,24 +758,7 @@ export function ThreadTabs() {
           const item = entry.item;
           const moving = entry.closing || entry.opening;
           const pinned = pinnedSet.has(item.key);
-          const run = !entry.closing ? runStartByKey.get(item.key) : undefined;
           const project = projectByKey.get(item.projectKey) ?? null;
-          const chip = run ? (
-            <GroupChip
-              project={projectByKey.get(run.projectKey) ?? null}
-              label={groupLabels[run.projectKey] ?? null}
-              collapsed={collapsedSet.has(run.projectKey)}
-              count={run.items.length}
-              renaming={renamingGroup === run.projectKey}
-              onToggle={() => useWorkspaceTabsStore.getState().toggleGroupCollapsed(run.projectKey)}
-              onContextMenu={(event) => showGroupMenu(event, run.projectKey)}
-              onCommitRename={(label) => {
-                setRenamingGroup(null);
-                useWorkspaceTabsStore.getState().setGroupLabel(run.projectKey, label);
-              }}
-              onCancelRename={() => setRenamingGroup(null)}
-            />
-          ) : null;
           const slot = (
             <div
               ref={entry.closing ? undefined : (node) => setTabNode(entry.key, node)}
@@ -871,8 +806,9 @@ export function ThreadTabs() {
               />
             </div>
           );
-          const body = moving ? (
+          return moving ? (
             <TabMotionSlot
+              key={entry.key}
               phase={entry.closing ? "closing" : "opening"}
               readWidth={() => widthOf(entry.key)}
               onFinish={() => finishMotion(entry.key)}
@@ -880,13 +816,9 @@ export function ThreadTabs() {
               {slot}
             </TabMotionSlot>
           ) : (
-            <div className="contents">{slot}</div>
-          );
-          return (
-            <Fragment key={entry.key}>
-              {chip}
-              {body}
-            </Fragment>
+            <div key={entry.key} className="contents">
+              {slot}
+            </div>
           );
         })}
         <Tooltip>
@@ -957,89 +889,6 @@ function ScrollButton({ side, onClick }: { side: "left" | "right"; onClick: () =
       ) : (
         <ChevronRightIcon className="size-3.5" strokeWidth={1.75} />
       )}
-    </button>
-  );
-}
-
-/** The chip in front of a project's run of tabs: click folds the run, right-click renames it. */
-function GroupChip({
-  project,
-  label,
-  collapsed,
-  count,
-  renaming,
-  onToggle,
-  onContextMenu,
-  onCommitRename,
-  onCancelRename,
-}: {
-  project: EnvironmentProject | null;
-  label: string | null;
-  collapsed: boolean;
-  count: number;
-  renaming: boolean;
-  onToggle: () => void;
-  onContextMenu: (event: ReactMouseEvent) => void;
-  onCommitRename: (label: string) => void;
-  onCancelRename: () => void;
-}) {
-  const gt = useGT();
-  const name = label ?? project?.title ?? gt("No project");
-  const committedRef = useRef(false);
-  if (renaming) {
-    return (
-      <div className="flex h-7 shrink-0 items-center gap-1.5 rounded-md bg-foreground/6 px-2 [-webkit-app-region:no-drag] dark:bg-foreground/10">
-        {project ? <ProjectFavicon project={project} className="size-3 shrink-0" /> : null}
-        <input
-          autoFocus
-          aria-label={gt("Group name")}
-          className="w-28 bg-transparent text-2xs font-medium text-foreground outline-none"
-          defaultValue={name}
-          onFocus={(event) => {
-            committedRef.current = false;
-            event.currentTarget.select();
-          }}
-          onKeyDown={(event) => {
-            if (event.nativeEvent.isComposing) return;
-            if (event.key === "Enter") {
-              committedRef.current = true;
-              onCommitRename(event.currentTarget.value);
-            } else if (event.key === "Escape") {
-              committedRef.current = true;
-              onCancelRename();
-            }
-          }}
-          onBlur={(event) => {
-            if (!committedRef.current) onCommitRename(event.currentTarget.value);
-          }}
-        />
-      </div>
-    );
-  }
-  return (
-    <button
-      type="button"
-      aria-expanded={!collapsed}
-      aria-label={
-        collapsed
-          ? gt("Expand {name} group, {count} tabs", { name, count })
-          : gt("Collapse {name} group", { name })
-      }
-      onPointerDown={(event) => event.stopPropagation()}
-      onClick={onToggle}
-      onContextMenu={onContextMenu}
-      className="ml-1 flex h-6 max-w-36 shrink-0 items-center gap-1 rounded-full bg-foreground/5 py-0.5 pr-2 pl-1.5 text-3xs font-medium text-foreground/60 hover:bg-foreground/10 hover:text-foreground [-webkit-app-region:no-drag]"
-    >
-      {project ? <ProjectFavicon project={project} className="size-3 shrink-0" /> : null}
-      <span className="min-w-0 truncate">{name}</span>
-      {collapsed ? (
-        <span className="rounded-full bg-foreground/10 px-1 tabular-nums">{count}</span>
-      ) : null}
-      <ChevronDownIcon
-        className={cn("size-3 shrink-0 transition-transform", collapsed && "-rotate-90")}
-        strokeWidth={1.75}
-        aria-hidden
-      />
     </button>
   );
 }

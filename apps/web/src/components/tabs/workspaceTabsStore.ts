@@ -34,9 +34,6 @@ interface WorkspaceTabsState {
   readonly closed: readonly string[];
   /** The tab that was showing last, for restoring the window on launch. */
   readonly lastActive: string | null;
-  /** Custom names for project groups in the strip, by project key. */
-  readonly groupLabels: Readonly<Record<string, string>>;
-  readonly collapsedGroups: readonly string[];
   /** Set once the strip was first filled from the threads that used to make it up. */
   readonly seeded: boolean;
   /** The strip is on screen, so it owns Mod+1..9 and next/previous. Not persisted. */
@@ -54,8 +51,6 @@ interface WorkspaceTabsState {
   readonly step: (delta: 1 | -1) => string | null;
   /** Takes the newest closed tab off the closed list. */
   readonly popClosed: (isOpenable: (key: string) => boolean) => string | null;
-  readonly setGroupLabel: (projectKey: string, label: string | null) => void;
-  readonly toggleGroupCollapsed: (projectKey: string) => void;
   readonly setStripMounted: (mounted: boolean) => void;
 }
 
@@ -69,8 +64,6 @@ export const useWorkspaceTabsStore = create<WorkspaceTabsState>()(
       history: EMPTY_TAB_HISTORY,
       closed: [],
       lastActive: null,
-      groupLabels: {},
-      collapsedGroups: [],
       seeded: false,
       stripMounted: false,
 
@@ -159,22 +152,6 @@ export const useWorkspaceTabsStore = create<WorkspaceTabsState>()(
         return key;
       },
 
-      setGroupLabel: (projectKey, label) =>
-        set((state) => {
-          const groupLabels = { ...state.groupLabels };
-          const trimmed = label?.trim() ?? "";
-          if (trimmed === "") delete groupLabels[projectKey];
-          else groupLabels[projectKey] = trimmed;
-          return { groupLabels };
-        }),
-
-      toggleGroupCollapsed: (projectKey) =>
-        set((state) => ({
-          collapsedGroups: state.collapsedGroups.includes(projectKey)
-            ? state.collapsedGroups.filter((key) => key !== projectKey)
-            : [...state.collapsedGroups, projectKey],
-        })),
-
       setStripMounted: (mounted) => set({ stripMounted: mounted }),
     }),
     {
@@ -189,8 +166,6 @@ export const useWorkspaceTabsStore = create<WorkspaceTabsState>()(
         history: state.history,
         closed: state.closed,
         lastActive: state.lastActive,
-        groupLabels: state.groupLabels,
-        collapsedGroups: state.collapsedGroups,
         seeded: state.seeded,
       }),
     },
