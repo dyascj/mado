@@ -14,6 +14,15 @@ html:not(.dark) [data-slot="composer-shell"] {
   --composer-plan-glow: #ca8a048c;
 }
 
+/* The row under the card (permissions, branch) sits bare on the glass. Upstream
+   paints it the page color, which the composer's full glass opacity turns into
+   a solid band across the chat background. */
+[data-slot="composer-context-strip"] {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
 /* The prompt: placeholder at 40% of the text color, accent-tinted selection. */
 [data-slot="composer-shell"] [data-composer-placeholder] {
   color: color-mix(in srgb, var(--foreground) 40%, transparent);
