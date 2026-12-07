@@ -55,10 +55,8 @@ export function ProjectChatBackgroundSection({
   return (
     <SettingsSection
       id="project-chat-background"
-      title={gt("Background image")}
-      description={gt("Choose a background image, GIF, or video for {projectName}.", {
-        projectName,
-      })}
+      title={gt`Background image`}
+      description={gt`Choose a background image, GIF, or video for ${{ projectName }}.`}
     >
       <BackgroundImagePicker
         imageUrl={background ? (previewUrl ?? background.src) : null}
@@ -67,11 +65,11 @@ export function ProjectChatBackgroundSection({
         emptyOpacity={settings.emptyOpacity}
         busy={busy}
         error={error}
-        emptyLabel={gt("Choose image or video")}
+        emptyLabel={gt`Choose image or video`}
         note={
           background
-            ? gt("This image overrides the global background for this project.")
-            : gt("This project currently follows the global Appearance setting.")
+            ? gt`This image overrides the global background for this project.`
+            : gt`This project currently follows the global Appearance setting.`
         }
         onChoose={(file) =>
           void run(() => setProjectChatBackgroundImage(projectKey, file, settings))
@@ -81,15 +79,15 @@ export function ProjectChatBackgroundSection({
       {background ? (
         <>
           <SettingsRow
-            title={gt("Background effect")}
+            title={gt`Background effect`}
             description={
               background.kind === "image"
                 ? BACKGROUND_EFFECT_DESCRIPTIONS[settings.effect]
-                : gt("GIFs and videos play as they are; effects apply to still images.")
+                : gt`GIFs and videos play as they are; effects apply to still images.`
             }
             control={
               <Segmented
-                label={gt("Project background effect")}
+                label={gt`Project background effect`}
                 value={settings.effect}
                 options={BACKGROUND_EFFECT_OPTIONS}
                 onChange={(effect) => {
@@ -100,13 +98,11 @@ export function ProjectChatBackgroundSection({
             }
           />
           <SettingsRow
-            title={gt("Haze")}
-            description={gt(
-              "Takes the artwork away toward the bottom, in the style set in Appearance.",
-            )}
+            title={gt`Haze`}
+            description={gt`Takes the artwork away toward the bottom, in the style set in Appearance.`}
             control={
               <Switch
-                aria-label={gt("Project background haze")}
+                aria-label={gt`Project background haze`}
                 checked={settings.haze}
                 onCheckedChange={(haze) =>
                   updateProjectChatBackgroundSettings(projectKey, { haze })
@@ -115,11 +111,11 @@ export function ProjectChatBackgroundSection({
             }
           />
           <SettingsRow
-            title={gt("Show on")}
-            description={gt("Empty sessions only, or every conversation.")}
+            title={gt`Show on`}
+            description={gt`Empty sessions only, or every conversation.`}
             control={
               <Segmented
-                label={gt("Show project background on")}
+                label={gt`Show project background on`}
                 value={settings.scope}
                 options={BACKGROUND_SCOPE_OPTIONS.map((option) => ({
                   value: option.value,
@@ -130,12 +126,12 @@ export function ProjectChatBackgroundSection({
             }
           />
           <SettingsRow
-            title={gt("Empty chat visibility")}
-            description={gt("Background strength before a chat has messages.")}
+            title={gt`Empty chat visibility`}
+            description={gt`Background strength before a chat has messages.`}
             control={
               <GlassSlider
                 id="project-background-empty-visibility"
-                label={gt("Project empty chat background visibility")}
+                label={gt`Project empty chat background visibility`}
                 value={percent(settings.emptyOpacity)}
                 min={percent(L.min)}
                 max={percent(L.max)}
@@ -147,12 +143,12 @@ export function ProjectChatBackgroundSection({
             }
           />
           <SettingsRow
-            title={gt("Session visibility")}
-            description={gt("Background strength once the conversation has messages.")}
+            title={gt`Session visibility`}
+            description={gt`Background strength once the conversation has messages.`}
             control={
               <GlassSlider
                 id="project-background-session-visibility"
-                label={gt("Project session background visibility")}
+                label={gt`Project session background visibility`}
                 value={percent(settings.sessionOpacity)}
                 min={percent(L.min)}
                 max={percent(L.max)}

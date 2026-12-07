@@ -104,7 +104,7 @@ export function SidebarPeek({ children }: { children: ReactNode }) {
       data-sidebar-peek=""
       data-closing={open ? undefined : ""}
       role="navigation"
-      aria-label={gt("Threads")}
+      aria-label={gt`Threads`}
       className="sidebar-peek fixed top-(--workspace-topbar-height) bottom-1.5 left-1.5 z-55 flex w-(--sidebar-width) flex-col text-sidebar-foreground"
       onPointerDownCapture={peek.panelPressed}
       onPointerEnter={peek.panelEntered}

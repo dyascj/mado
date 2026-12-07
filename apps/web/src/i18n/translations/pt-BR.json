@@ -51352,5 +51352,216 @@
   "f2e9a37b9e0c524c": "ASCII scene",
   "f2f56bf6953116e5": "An animated halftone scene from ascii.rest, drawn in its own colors.",
   "6547d1ee67ffa2ff": "Reset ASCII scene to default",
-  "64b7a07ff00447fe": "Ocean"
+  "64b7a07ff00447fe": "Ocean",
+  "7ebb6bdde95b7558": "Expand sidebar",
+  "85349502c774df2b": [
+    "Expand sidebar (",
+    [
+      "shortcut"
+    ],
+    ")"
+  ],
+  "9f51faa3dba214e3": "Show agents",
+  "a8e0f5a433096bf3": "Go home",
+  "f43958ab4c0f9677": "Agents are only available for server threads.",
+  "2050ddefcda68543": "Follow this thread's subagents as a live tree.",
+  "d6fd3c0a5ea9d06a": "Personal",
+  "e3a2f331833948c9": "Project",
+  "a24da72cee9f1962": "Plugin",
+  "c98aa24a3a9c7624": "Other",
+  "60b330d6c0b5f65c": "Plugins",
+  "acb714799aa926fc": "Untitled agent",
+  "fc324b85fa896c7d": [
+    "Hide ",
+    [
+      "count"
+    ],
+    " subagents"
+  ],
+  "b8d40dbbffdd1c6b": [
+    "Show ",
+    [
+      "count"
+    ],
+    " subagents"
+  ],
+  "b1e2f8986b2eb28e": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " agents"
+  ],
+  "75f16d657263dc00": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " running"
+  ],
+  "a74eb96e6aa6c0f0": "What should we work on?",
+  "14d075f0554b44f9": [
+    "What should we work on in ",
+    [
+      "project"
+    ],
+    "?"
+  ],
+  "67cae06a28180bdf": [
+    [
+      "project"
+    ],
+    " to start"
+  ],
+  "e9b9cc3d93a7214c": "Add a project to start",
+  "102c3925f367de75": [
+    "What should we work on in ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "?"
+  ],
+  "1212a26334490cb5": "Empty only",
+  "e6c351cbe347886d": "All sessions",
+  "05b03595fd7eb204": "Could not update the background.",
+  "42c550438a206e01": "Color",
+  "7418d35d8ae3f45a": "Hue and saturation tint every surface. Lightness only moves the dark theme.",
+  "65e9a32afe79c28a": "Hue",
+  "30387b1d8b92ad54": "Base hue for accents and tinted surfaces.",
+  "7252e1e818349b31": "Reset hue to default",
+  "2b9aa10401761821": "Saturation",
+  "e5513977c488df73": "How strongly the hue tints the interface. Zero keeps it neutral.",
+  "a4c9a3b3d2ed7116": "Reset saturation to default",
+  "74a2ec63b808a69d": "Dark-mode lightness",
+  "17b0726321f5c9c7": "Base brightness of the dark theme. Lower values are darker; zero is true black.",
+  "e98ba73629976d54": "Reset dark-mode lightness to default",
+  "b36fe2803cfb6fba": "Translucency",
+  "474548df40c03818": "How much of the desktop shows through the window. Blur costs more to composite the higher it goes.",
+  "383cee81870c79eb": "Sidebar opacity",
+  "a197bc289f7fc644": "Applies to the sidebar and the other glass panes.",
+  "4bfc6eda7cacb329": "Reset sidebar opacity to default",
+  "d0f3d1136297b8e1": "Blur radius",
+  "d86ae55bfe043a9d": "Background blur behind the window.",
+  "18a8fee2902ec75e": "Reset blur radius to default",
+  "65a727d496d705b2": "Main pane glass",
+  "33dafaf81b152200": "Extend the translucent treatment to the main pane behind sessions and editors.",
+  "b4a349a2524de0ed": "Reset main pane glass to default",
+  "0ddd6fd6475a2f8e": "New layout",
+  "9e420d5f49652521": "The sidebar and title bar sit on the glass, and the workspace floats in a rounded card beside them.",
+  "7e6aed596deac178": "Reset new layout to default",
+  "41ccf8bc02e41cda": "Focal point",
+  "8e06f6c13c725e8a": [
+    [
+      "x"
+    ],
+    "% from the left, ",
+    [
+      "y"
+    ],
+    "% from the top"
+  ],
+  "61a120d648e5aeda": [
+    "Set the focal point, now ",
+    [
+      "x"
+    ],
+    "% from the left and ",
+    [
+      "y"
+    ],
+    "% from the top"
+  ],
+  "d18b8eb91943588e": "Chat background",
+  "ce826cdae2775446": "An image, GIF, or video behind your chat panes. It stays on this device.",
+  "28dad0fb5647b33e": [
+    "ASCII is an animated scene; each numbered background has its own image, and + adds one. ",
+    [
+      "shortcut"
+    ],
+    " steps through them all; Off or an empty one shows none."
+  ],
+  "957dd7755d5aa83d": "ASCII is an animated scene; each numbered background has its own image, and + adds one. Background: Flip in Keyboard Shortcuts steps through them all; Off or an empty one shows none.",
+  "26633de11ba0480b": "Add a background",
+  "9a6861aa33e81d9d": "ASCII scene",
+  "1d52651f6a32fa66": "Sharks hunt schools of fish across the glass. Move the pointer to scare the fish; click to splash. It follows light and dark.",
+  "533bce0ff0c5eeb3": "An animated halftone scene from ascii.rest, drawn in its own colors.",
+  "6b38927f2f2fba8a": "Reset ASCII scene to default",
+  "14354d5260069a36": "Ocean",
+  "e016dff020d2a9fa": "Background effect",
+  "19b2f6bf68171c30": "GIFs and videos play as they are; effects apply to still images.",
+  "1a6d9292b07618df": "Reset background effect to default",
+  "deb9d9ca24210274": "The part of this background to keep in view; each background has its own. Click the image to place it.",
+  "6eaf69bfbf404705": "Reset focal point to default",
+  "0dccf30a406492e2": "Haze",
+  "8f74c2d16165d15c": "Takes the artwork away toward the bottom, over any effect.",
+  "6b24df0c33483140": "Reset haze to default",
+  "66f43e14899f4300": "Haze style",
+  "94e4b9cf6f1d8446": "Reset haze style to default",
+  "76cbf4beef8ee0ed": "Show on",
+  "2c110b262367996a": "Empty sessions only, or every conversation.",
+  "c518123f77cfb544": "Reset show on to default",
+  "b116117736887461": "Show background on",
+  "4523a028ec8e1043": "Empty chat visibility",
+  "b94c6f3ef8f4ac74": "Background strength before a chat has messages.",
+  "ff5259b0d8f90e62": "Reset empty chat visibility to default",
+  "d5beaa8dcee7bc43": "Empty chat background visibility",
+  "3ea415a18806c958": "Session visibility",
+  "6276df82bf2197aa": "Background strength once the conversation has messages.",
+  "fab7ac736c19bfa8": "Reset session visibility to default",
+  "7696aeda5b7e1f15": "Session background visibility",
+  "d4c1b741bd944a04": [
+    "Empty chat preview at ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "%"
+  ],
+  "ca2395e5a1b9d3cf": [
+    "Focal point for background ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "6bfbfaf7cb4bc0c4": "Background: Flip",
+  "e4631c9b339bb0a9": "Background image",
+  "59d6a22364f25767": [
+    "Choose a background image, GIF, or video for ",
+    [
+      "projectName"
+    ],
+    "."
+  ],
+  "0229a33613c33a50": "Choose image or video",
+  "cbe1d19188b46aed": "This image overrides the global background for this project.",
+  "d5410bda7997a88f": "This project currently follows the global Appearance setting.",
+  "6e4b5827e363ee8f": "Project background effect",
+  "c3eae497be085bbb": "Takes the artwork away toward the bottom, in the style set in Appearance.",
+  "4d51037735e2ed90": "Project background haze",
+  "d2da084e57bb9bcf": "Show project background on",
+  "8ac642f2ad00eda7": "Project empty chat background visibility",
+  "ed79264d07629c17": "Project session background visibility",
+  "82f107eba51f6867": [
+    "Filter ",
+    [
+      "provider"
+    ]
+  ],
+  "bc0839766889c6ad": "Filter",
+  "b093ffe5d41c1019": "Filter skills",
+  "cd993db00d775a1d": [
+    "Copy path of ",
+    [
+      "name"
+    ]
+  ],
+  "7f25ea8e6d9478f3": [
+    "Show all ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ]
 }

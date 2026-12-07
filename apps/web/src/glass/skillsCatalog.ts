@@ -68,10 +68,10 @@ export function skillProviderName(provider: ServerProvider) {
 function skillScopeLabel(scope: string | undefined, resolve: MessageResolver) {
   if (!scope) return null;
   if (scope === "user" || scope === "personal" || scope === "global") {
-    return { personal: true, label: resolve(msg("Personal", { $context: "skill scope" })) };
+    return { personal: true, label: resolve(msg({ context: "skill scope" })`Personal`) };
   }
   if (scope === "project" || scope === "repo" || scope === "workspace") {
-    return { personal: false, label: resolve(msg("Project", { $context: "skill scope" })) };
+    return { personal: false, label: resolve(msg({ context: "skill scope" })`Project`) };
   }
   return { personal: false, label: scope.slice(0, 1).toUpperCase() + scope.slice(1) };
 }
@@ -170,12 +170,12 @@ export function groupSkills(
     } else if (plugin) {
       add(`plugin:${plugin}`, entry, {
         label: plugin,
-        detail: resolve(msg("Plugin", { $context: "skill source" })),
+        detail: resolve(msg({ context: "skill source" })`Plugin`),
         plugin,
         rank: 2,
       });
     } else {
-      const label = scope?.label ?? resolve(msg("Other", { $context: "skill scope" }));
+      const label = scope?.label ?? resolve(msg({ context: "skill scope" })`Other`);
       add(`scope:${label}`, entry, {
         label,
         detail: null,
@@ -190,7 +190,7 @@ export function groupSkills(
     groups.delete(key);
     for (const entry of group.entries) {
       add("plugins", entry, {
-        label: resolve(msg("Plugins")),
+        label: resolve(msg`Plugins`),
         detail: null,
         plugin: null,
         rank: 2,
