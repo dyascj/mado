@@ -322,12 +322,12 @@ function openIntentView(
     case "new-thread-in":
       return {
         addonIcon: <SquarePenIcon className={ADDON_ICON_CLASS} />,
-        groups: [{ value: NEW_THREAD_IN_GROUP, label: resolve(msg("Projects")), items: [] }],
+        groups: [{ value: NEW_THREAD_IN_GROUP, label: resolve(msg`Projects`), items: [] }],
       };
     case "change-theme":
       return {
         addonIcon: <PaletteIcon className={ADDON_ICON_CLASS} />,
-        groups: [{ value: "themes", label: resolve(msg("Change theme")), items: [] }],
+        groups: [{ value: "themes", label: resolve(msg`Change theme`), items: [] }],
       };
     case "search":
     case "change-workspace-folder":
@@ -1661,7 +1661,7 @@ function OpenCommandPaletteDialog(props: {
       kind: "action",
       value: "action:open-agent-tree",
       searchTerms: ["agents", "subagents", "tree", "delegates", "workers"],
-      title: gt("Show agents"),
+      title: gt`Show agents`,
       icon: <WorkflowIcon className={ITEM_ICON_CLASS} />,
       run: async () => {
         useRightPanelStore.getState().open(threadRef, "agents");
@@ -1903,7 +1903,7 @@ function OpenCommandPaletteDialog(props: {
     kind: "action",
     value: "action:home",
     searchTerms: ["home", "start"],
-    title: gt("Go home"),
+    title: gt`Go home`,
     icon: <HouseIcon className={ITEM_ICON_CLASS} />,
     run: async () => {
       await navigate({ to: "/" });

@@ -409,9 +409,7 @@ function SidebarControl({ showSidebar }: { readonly showSidebar: boolean }) {
       >
         <Tooltip>
           <TooltipTrigger
-            render={
-              <SidebarTrigger aria-label={gt`Expand sidebar`} data-sidebar-peek-trigger="" />
-            }
+            render={<SidebarTrigger aria-label={gt`Expand sidebar`} data-sidebar-peek-trigger="" />}
           />
           <TooltipPopup side="bottom">
             {shortcutLabel

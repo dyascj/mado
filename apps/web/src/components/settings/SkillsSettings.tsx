@@ -74,10 +74,10 @@ export function SkillsSettingsPanel() {
               onChange={(event) => setQuery(event.target.value)}
               placeholder={
                 selected
-                  ? gt("Filter {provider}", { provider: skillProviderName(selected.provider) })
-                  : gt("Filter", { $context: "verb, filter input placeholder" })
+                  ? gt`Filter ${{ provider: skillProviderName(selected.provider) }}`
+                  : gt({ context: "verb, filter input placeholder" })`Filter`
               }
-              aria-label={gt("Filter skills")}
+              aria-label={gt`Filter skills`}
               spellCheck={false}
               autoComplete="off"
               className="min-w-0 flex-1 bg-transparent text-xs text-foreground outline-none placeholder:text-muted-foreground"
@@ -87,7 +87,7 @@ export function SkillsSettingsPanel() {
         {tabs.length > 1 ? (
           <div className="overflow-x-auto px-3 sm:px-4">
             <ToggleGroup
-              aria-label={gt("Provider")}
+              aria-label={gt`Provider`}
               variant="segmented"
               value={selected ? [selected.key] : []}
               onValueChange={(next) => {
@@ -224,7 +224,7 @@ function SkillRow({ entry, namePrefix }: { entry: SkillCatalogEntry; namePrefix:
           render={
             <button
               type="button"
-              aria-label={gt("Copy path of {name}", { name: skill.name })}
+              aria-label={gt`Copy path of ${{ name: skill.name }}`}
               onClick={() => copyToClipboard(skill.path)}
               className="grid size-6 shrink-0 place-items-center rounded text-muted-foreground opacity-0 transition-opacity hover:bg-foreground/10 hover:text-foreground focus-visible:opacity-100 group-hover/skill:opacity-100 pointer-coarse:opacity-100"
             />

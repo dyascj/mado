@@ -7,7 +7,7 @@ import {
 import type { ScopedThreadRef, ServerProvider, ThreadId } from "@t3tools/contracts";
 import { useNavigate } from "@tanstack/react-router";
 import * as DateTime from "effect/DateTime";
-import { msg, T, useGT, useMessages, Var } from "gt-react";
+import { msg, T, useGT, useMessages, Var, type Msg } from "gt-react";
 import {
   BotIcon,
   CheckIcon,
@@ -38,40 +38,40 @@ const iso = (value: DateTime.Utc | null | undefined) => (value ? DateTime.format
 
 const STATUS: Record<
   AgentTreeStatus,
-  { readonly label: string; readonly className: string; readonly icon: React.ReactNode }
+  { readonly label: string | Msg; readonly className: string; readonly icon: React.ReactNode }
 > = {
   running: {
-    label: msg("Running", { $context: "agent status" }),
+    label: msg({ context: "agent status" })`Running`,
     className: "bg-activity/15 text-activity",
     icon: <Spinner className="size-3" />,
   },
   queued: {
-    label: msg("Queued", { $context: "agent status" }),
+    label: msg({ context: "agent status" })`Queued`,
     className: "bg-warning/12 text-warning",
     icon: <ClockIcon className="size-3" />,
   },
   waiting: {
-    label: msg("Waiting", { $context: "agent status" }),
+    label: msg({ context: "agent status" })`Waiting`,
     className: "bg-warning/12 text-warning",
     icon: <ClockIcon className="size-3" />,
   },
   done: {
-    label: msg("Done", { $context: "agent status" }),
+    label: msg({ context: "agent status" })`Done`,
     className: "bg-success/12 text-success",
     icon: <CheckIcon className="size-3" />,
   },
   failed: {
-    label: msg("Failed", { $context: "agent status" }),
+    label: msg({ context: "agent status" })`Failed`,
     className: "bg-destructive/12 text-destructive",
     icon: <TriangleAlertIcon className="size-3" />,
   },
   stopped: {
-    label: msg("Stopped", { $context: "agent status" }),
+    label: msg({ context: "agent status" })`Stopped`,
     className: "bg-foreground/8 text-muted-foreground",
     icon: <SquareIcon className="size-2.5" />,
   },
   idle: {
-    label: msg("Idle", { $context: "agent status" }),
+    label: msg({ context: "agent status" })`Idle`,
     className: "bg-foreground/8 text-muted-foreground",
     icon: null,
   },
@@ -113,7 +113,7 @@ function AgentCard(props: {
   const { modelLabel } = resolveSubagentMetadata({ model: node.model, provider });
   const isCurrent = node.threadId === context.currentThreadId;
   const openable = node.threadId !== null && !isCurrent;
-  const title = formatSubagentDisplayTitle(node.title) || gt("Untitled agent");
+  const title = formatSubagentDisplayTitle(node.title) || gt`Untitled agent`;
   const task = node.task ? plainTask(node.task) : "";
   return (
     <div
@@ -128,7 +128,7 @@ function AgentCard(props: {
       {openable ? (
         <button
           type="button"
-          aria-label={gt("Open {title}", { title })}
+          aria-label={gt`Open ${{ title }}`}
           onClick={() => context.onOpen(node.threadId!)}
           className="absolute inset-0 rounded-[inherit] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
         />
@@ -168,8 +168,8 @@ function AgentCard(props: {
             aria-expanded={props.expanded}
             aria-label={
               props.expanded
-                ? gt("Hide {count} subagents", { count: node.children.length })
-                : gt("Show {count} subagents", { count: node.children.length })
+                ? gt`Hide ${{ count: node.children.length }} subagents`
+                : gt`Show ${{ count: node.children.length }} subagents`
             }
             onClick={props.onToggle}
             className="relative z-10 -me-1 inline-flex h-6 items-center gap-0.5 rounded-md px-1.5 tabular-nums transition-colors hover:bg-(--glass-row-hover) hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
