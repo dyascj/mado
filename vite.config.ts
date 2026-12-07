@@ -278,6 +278,7 @@ export const lintIgnorePatterns = [
   ".repos",
   ".repos/**",
   "infra/task-cache/vendor/**",
+  "apps/web/src/glass/asciiScenes/**",
   "dist",
   "dist-electron",
   "node_modules",
@@ -394,6 +395,7 @@ export default defineConfig({
     ignorePatterns: [
       ".repos/**",
       "infra/task-cache/vendor/**",
+      "apps/web/src/glass/asciiScenes/**",
       // Macroscope requires one glob per line; Markdown formatting corrupts it.
       ".macroscope/ignore.md",
       ".alchemy",

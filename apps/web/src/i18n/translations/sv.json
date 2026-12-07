@@ -51314,5 +51314,11 @@
   "42c76af5160f47ba": "Kunde inte nå den för att kontrollera inloggning.",
   "eda816c2b93ad4bc": "Använder rubrikerna som anges här. Alla agenter får den.",
   "881e38e7ede78c94": "Behöver ingen inloggning. Alla agenter får den.",
-  "a50daba49bf3deeb": "Servrar som dina agenter läser in från sina egna konfigurationer. Lägg till en i T3 Code så får alla agenter den, med en enda inloggning som T3 Code håller. Agentens egen konfiguration förblir som den är."
+  "a50daba49bf3deeb": "Servrar som dina agenter läser in från sina egna konfigurationer. Lägg till en i T3 Code så får alla agenter den, med en enda inloggning som T3 Code håller. Agentens egen konfiguration förblir som den är.",
+  "954c8b45e3458912": "ASCII is an animated scene; each numbered background has its own image, and + adds one. {shortcut} steps through them all; Off or an empty one shows none.",
+  "d15455f7dfaba16d": "ASCII is an animated scene; each numbered background has its own image, and + adds one. Background: Flip in Keyboard Shortcuts steps through them all; Off or an empty one shows none.",
+  "f2e9a37b9e0c524c": "ASCII scene",
+  "f2f56bf6953116e5": "An animated halftone scene from ascii.rest, drawn in its own colors.",
+  "6547d1ee67ffa2ff": "Reset ASCII scene to default",
+  "64b7a07ff00447fe": "Ocean"
 }

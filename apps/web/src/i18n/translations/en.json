@@ -51414,5 +51414,11 @@
   "42c76af5160f47ba": "Couldn't reach it to check for a sign-in.",
   "eda816c2b93ad4bc": "Uses the headers set here. Every agent gets it.",
   "881e38e7ede78c94": "Needs no sign-in. Every agent gets it.",
-  "a50daba49bf3deeb": "Servers your agents load from their own configs. Add one to T3 Code and every agent gets it, with one sign-in kept by T3 Code. The agent's own config stays as it is."
+  "a50daba49bf3deeb": "Servers your agents load from their own configs. Add one to T3 Code and every agent gets it, with one sign-in kept by T3 Code. The agent's own config stays as it is.",
+  "954c8b45e3458912": "ASCII is an animated scene; each numbered background has its own image, and + adds one. {shortcut} steps through them all; Off or an empty one shows none.",
+  "d15455f7dfaba16d": "ASCII is an animated scene; each numbered background has its own image, and + adds one. Background: Flip in Keyboard Shortcuts steps through them all; Off or an empty one shows none.",
+  "f2e9a37b9e0c524c": "ASCII scene",
+  "f2f56bf6953116e5": "An animated halftone scene from ascii.rest, drawn in its own colors.",
+  "6547d1ee67ffa2ff": "Reset ASCII scene to default",
+  "64b7a07ff00447fe": "Ocean"
 }

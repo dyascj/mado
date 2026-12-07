@@ -59234,5 +59234,11 @@
   "42c76af5160f47ba": "Не удалось связаться с ним, чтобы проверить вход.",
   "eda816c2b93ad4bc": "Использует заданные здесь заголовки. Его получают все агенты.",
   "881e38e7ede78c94": "Вход не нужен. Его получают все агенты.",
-  "a50daba49bf3deeb": "Серверы, которые агенты загружают из собственных конфигураций. Добавьте сервер в T3 Code, и его получат все агенты, с одним входом, который хранит T3 Code. Собственная конфигурация агента не меняется."
+  "a50daba49bf3deeb": "Серверы, которые агенты загружают из собственных конфигураций. Добавьте сервер в T3 Code, и его получат все агенты, с одним входом, который хранит T3 Code. Собственная конфигурация агента не меняется.",
+  "954c8b45e3458912": "ASCII is an animated scene; each numbered background has its own image, and + adds one. {shortcut} steps through them all; Off or an empty one shows none.",
+  "d15455f7dfaba16d": "ASCII is an animated scene; each numbered background has its own image, and + adds one. Background: Flip in Keyboard Shortcuts steps through them all; Off or an empty one shows none.",
+  "f2e9a37b9e0c524c": "ASCII scene",
+  "f2f56bf6953116e5": "An animated halftone scene from ascii.rest, drawn in its own colors.",
+  "6547d1ee67ffa2ff": "Reset ASCII scene to default",
+  "64b7a07ff00447fe": "Ocean"
 }

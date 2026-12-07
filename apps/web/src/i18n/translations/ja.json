@@ -47411,5 +47411,11 @@
   "42c76af5160f47ba": "サインインの有無を確認するために接続できませんでした。",
   "eda816c2b93ad4bc": "ここで設定したヘッダーを使います。すべてのエージェントが利用できます。",
   "881e38e7ede78c94": "サインインは不要です。すべてのエージェントが利用できます。",
-  "a50daba49bf3deeb": "エージェントが自身の設定から読み込むサーバーです。T3 Code に追加すると、T3 Code が保持する 1 回のサインインで、すべてのエージェントが利用できます。エージェント自身の設定は変わりません。"
+  "a50daba49bf3deeb": "エージェントが自身の設定から読み込むサーバーです。T3 Code に追加すると、T3 Code が保持する 1 回のサインインで、すべてのエージェントが利用できます。エージェント自身の設定は変わりません。",
+  "954c8b45e3458912": "ASCII is an animated scene; each numbered background has its own image, and + adds one. {shortcut} steps through them all; Off or an empty one shows none.",
+  "d15455f7dfaba16d": "ASCII is an animated scene; each numbered background has its own image, and + adds one. Background: Flip in Keyboard Shortcuts steps through them all; Off or an empty one shows none.",
+  "f2e9a37b9e0c524c": "ASCII scene",
+  "f2f56bf6953116e5": "An animated halftone scene from ascii.rest, drawn in its own colors.",
+  "6547d1ee67ffa2ff": "Reset ASCII scene to default",
+  "64b7a07ff00447fe": "Ocean"
 }

@@ -47810,5 +47810,11 @@
   "42c76af5160f47ba": "无法连接到它以检查是否需要登录。",
   "eda816c2b93ad4bc": "使用此处设置的标头。每个代理都会获取它。",
   "881e38e7ede78c94": "无需登录。每个代理都会获取它。",
-  "a50daba49bf3deeb": "你的智能体从自身配置中加载的服务器。添加到 T3 Code 后，每个智能体都能使用它，并由 T3 Code 保存一次登录。智能体自己的配置保持不变。"
+  "a50daba49bf3deeb": "你的智能体从自身配置中加载的服务器。添加到 T3 Code 后，每个智能体都能使用它，并由 T3 Code 保存一次登录。智能体自己的配置保持不变。",
+  "954c8b45e3458912": "ASCII is an animated scene; each numbered background has its own image, and + adds one. {shortcut} steps through them all; Off or an empty one shows none.",
+  "d15455f7dfaba16d": "ASCII is an animated scene; each numbered background has its own image, and + adds one. Background: Flip in Keyboard Shortcuts steps through them all; Off or an empty one shows none.",
+  "f2e9a37b9e0c524c": "ASCII scene",
+  "f2f56bf6953116e5": "An animated halftone scene from ascii.rest, drawn in its own colors.",
+  "6547d1ee67ffa2ff": "Reset ASCII scene to default",
+  "64b7a07ff00447fe": "Ocean"
 }
