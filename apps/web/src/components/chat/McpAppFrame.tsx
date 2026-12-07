@@ -25,7 +25,7 @@ import { useEffect, useRef, useState, type FocusEvent, type ToggleEvent } from "
 import { flushSync } from "react-dom";
 
 import { useLongLivedAssetUrl } from "~/assets/longLivedAssetUrls";
-import { APP_BASE_NAME, APP_VERSION } from "~/branding";
+import { APP_VERSION } from "~/branding";
 import { isConfirmDialogActive, requestConfirmDialog } from "~/confirmDialog";
 import { useHtmlRenderTheme } from "~/hooks/useHtmlRenderTheme";
 import { useStableCallback } from "~/hooks/useStableCallback";
@@ -432,7 +432,7 @@ export function McpAppFrame(props: {
 
   if (closed) {
     return (
-      <div className="flex items-center justify-between gap-2 rounded-lg border border-border px-3 py-2 text-muted-foreground text-xs">
+      <div className="flex items-center justify-between gap-2 rounded-lg border border-foreground/10 px-3 py-2 text-muted-foreground text-xs">
         <span>
           <T>
             The <Var>{app.server}</Var> app was closed
@@ -459,9 +459,9 @@ export function McpAppFrame(props: {
     (appDocument === null && asset._tag === "Success" && asset.mcpAppDocumentProof === undefined)
   ) {
     return (
-      <p className="rounded-lg border border-border px-3 py-2 text-muted-foreground text-xs">
+      <p className="rounded-lg border border-foreground/10 px-3 py-2 text-muted-foreground text-xs">
         <T>
-          The <Var>{app.server}</Var> app needs a newer <Var>{APP_BASE_NAME}</Var> server on this
+          The <Var>{app.server}</Var> app needs a newer <Var>T3 Code</Var> server on this
           environment. Update the server to use it.
         </T>
       </p>
@@ -475,7 +475,7 @@ export function McpAppFrame(props: {
       // Content-box keeps the iframe at the height the app reported.
       className={
         app.prefersBorder === true
-          ? "box-content overflow-hidden rounded-lg border border-border"
+          ? "box-content overflow-hidden rounded-lg border border-foreground/10"
           : undefined
       }
       style={{ height }}
@@ -499,7 +499,7 @@ export function McpAppFrame(props: {
         {fullscreen ? (
           <div
             ref={attachFullscreenChrome}
-            className="flex h-10 shrink-0 items-center justify-between border-border border-b px-3 text-sm"
+            className="flex h-10 shrink-0 items-center justify-between border-foreground/10 border-b px-3 text-sm"
           >
             <span className="truncate">{app.server}</span>
             <Button

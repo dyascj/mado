@@ -19,12 +19,16 @@ const blank: GhosttyCell = {
   selected: false,
 };
 
-/** Counts device pixels that are not the terminal background. */
+// Mado leaves default-background cells transparent so the glass shows through, and the
+// mount paints the background color behind the canvas. "Background" here is therefore a
+// cleared (alpha 0) pixel.
+
+/** Counts device pixels that are not cleared to the transparent terminal background. */
 function pixelsOffBackground(context: CanvasRenderingContext2D): number {
   const { data } = context.getImageData(0, 0, context.canvas.width, context.canvas.height);
   let count = 0;
   for (let index = 0; index < data.length; index += 4) {
-    if (data[index] !== 255 || data[index + 1] !== 255 || data[index + 2] !== 255) count += 1;
+    if (data[index + 3] !== 0) count += 1;
   }
   return count;
 }

@@ -1,0 +1,227 @@
+/* Glass: composer. The prompt's placeholder and selection, the effort menu's
+   tiles, approval buttons, and the @ / slash menu rows. The composer glass
+   itself lives in surfaces.css. Every animation here is one-shot. */
+
+[data-slot="composer-shell"] {
+  --composer-mention: #38bdf8;
+}
+html:not(.dark) [data-slot="composer-shell"] {
+  --composer-mention: #0284c7;
+}
+
+/* The row under the card (permissions, branch) sits bare on the glass. Upstream
+   paints it the page color, which the composer's full glass opacity turns into
+   a solid band across the chat background. */
+[data-slot="composer-context-strip"] {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* The prompt: placeholder at 40% of the text color, accent-tinted selection. */
+[data-slot="composer-shell"] [data-composer-placeholder] {
+  color: color-mix(in srgb, var(--foreground) 40%, transparent);
+}
+[data-slot="composer-shell"] .composer-tiptap ::selection {
+  background: color-mix(in srgb, var(--glass-accent) 30%, transparent);
+}
+
+/* Effort menu: the top levels (ultrathink, max) fill a tile field while
+   highlighted. Three passes, then it clears. */
+[data-slot="menu-radio-item"][data-effort-tone] {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+[data-effort-tone="ultra"] {
+  --composer-effort-color: #a855f7;
+}
+[data-effort-tone="max"] {
+  --composer-effort-color: #f4b942;
+}
+.composer-effort-tiles {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  grid-template-columns: repeat(32, minmax(0, 1fr));
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.16s var(--motion-ease-out, ease-out);
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent),
+    linear-gradient(to bottom, transparent, #000 35%, #000 65%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent),
+    linear-gradient(to bottom, transparent, #000 35%, #000 65%, transparent);
+  mask-composite: intersect;
+}
+.composer-effort-tiles ~ * {
+  position: relative;
+  z-index: 1;
+}
+.composer-effort-tiles > span {
+  box-shadow: inset -1px -1px color-mix(in srgb, var(--composer-effort-color) 32%, transparent);
+}
+[data-slot="menu-radio-item"][data-effort-tone]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+}
+[data-effort-tone]:is(:hover, :focus-visible, [data-highlighted], [data-checked])
+  .composer-effort-tiles {
+  animation: composer-effort-tiles-clear 5s linear both;
+}
+[data-effort-tone]:is(:hover, :focus-visible, [data-highlighted], [data-checked])
+  .composer-effort-tiles
+  > [data-filled] {
+  animation: composer-effort-tile-fill 1.4s ease-out 3 both;
+  animation-delay: calc(var(--tile-distance) * 0.42s);
+}
+[data-slot="menu-radio-item"][data-effort-tone]:is(
+    :hover,
+    :focus-visible,
+    [data-highlighted],
+    [data-checked]
+  )::after {
+  animation: composer-effort-edge-ripple 5s ease-in-out both;
+}
+@keyframes composer-effort-tiles-clear {
+  0%,
+  92% {
+    opacity: 1;
+    visibility: visible;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes composer-effort-tile-fill {
+  0%,
+  100% {
+    background-color: transparent;
+  }
+  26% {
+    background-color: var(--composer-effort-color);
+  }
+  52% {
+    background-color: color-mix(in srgb, var(--composer-effort-color) 18%, transparent);
+  }
+}
+@keyframes composer-effort-edge-ripple {
+  0%,
+  12%,
+  26%,
+  40%,
+  54%,
+  68%,
+  82% {
+    opacity: 0.3;
+    box-shadow: inset 0 0 4px 0 transparent;
+  }
+  19%,
+  47%,
+  75% {
+    opacity: 0.85;
+    box-shadow: inset 0 0 12px 1px color-mix(in srgb, var(--composer-effort-color) 55%, transparent);
+  }
+  100% {
+    opacity: 0;
+    box-shadow: inset 0 0 4px 0 transparent;
+  }
+}
+
+/* Approval and question drawer: rises off the composer when it appears. */
+[data-chat-composer-top-drawer] {
+  transform-origin: bottom center;
+  animation: composer-approval-in 0.18s var(--motion-ease-out, ease-out);
+}
+@keyframes composer-approval-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+/* Approve is the solid primary action; the rest are quiet fills. */
+[data-slot="button"][data-approval-decision="accept"] {
+  border-color: transparent;
+  background: var(--message-action, var(--foreground));
+  color: var(--message-action-foreground, var(--background));
+  box-shadow: none;
+}
+[data-slot="button"][data-approval-decision="accept"]:hover {
+  background: var(--message-action-hover, color-mix(in srgb, var(--foreground) 80%, transparent));
+}
+[data-slot="button"]:is(
+  [data-approval-decision]:not([data-approval-decision="accept"]),
+  [data-approval-more]
+) {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--foreground) 10%, transparent);
+  color: color-mix(in srgb, var(--foreground) 70%, transparent);
+  box-shadow: none;
+}
+[data-slot="button"]:is(
+    [data-approval-decision]:not([data-approval-decision="accept"]),
+    [data-approval-more]
+  ):hover {
+  background: color-mix(in srgb, var(--foreground) 20%, transparent);
+  color: var(--foreground);
+}
+[data-slot="button"]:is([data-approval-decision], [data-approval-more])::before {
+  box-shadow: none;
+}
+
+/* Code blocks typed into the prompt: the transcript's 6% panel, control
+   corners to sit inside the composer's, and a hairline under the language
+   picker. Named themes keep their own. */
+html:not([data-theme-id]) .composer-tiptap .chat-markdown-codeblock {
+  border: 1px solid var(--glass-hairline);
+  border-radius: var(--glass-radius-control);
+  background-color: color-mix(in srgb, var(--foreground) 6%, transparent);
+}
+html:not([data-theme-id]) .composer-tiptap .chat-markdown-codeblock-header {
+  border-bottom: 1px solid var(--glass-hairline);
+}
+
+/* @ and slash menu: 32px rows, the shared 10% highlight, and the highlighted
+   file in the mention color. */
+[data-composer-command-drawer] {
+  --accent: color-mix(in srgb, var(--foreground) 10%, transparent);
+  --contrast-accent-foreground: var(--foreground);
+}
+[data-composer-command-drawer] [data-slot="command-item"] {
+  min-height: 2rem;
+}
+[data-composer-command-drawer]
+  [data-slot="command-item"][data-active][data-composer-item-type="path"]
+  [data-composer-item-label] {
+  color: var(--composer-mention);
+}
+
+/* Reduced motion: no drawer rise and no effort flourish. A still tile field
+   would sit under the label for good, so it is hidden instead. */
+@media (prefers-reduced-motion: reduce) {
+  [data-chat-composer-top-drawer],
+  [data-slot="menu-radio-item"][data-effort-tone]::after {
+    animation: none !important;
+  }
+  .composer-effort-tiles {
+    display: none;
+  }
+}
+
+/* The draft's mobile morph names the headline and composer only while it runs:
+   a standing view-transition-name makes the element a backdrop root, which
+   leaves the composer glass with nothing behind it to blur. */
+html[data-mobile-composer-route-transition="true"] [data-mobile-view-transition] {
+  view-transition-name: var(--mobile-view-transition-name);
+}

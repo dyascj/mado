@@ -649,6 +649,8 @@ export class GhosttyTerminalSurface {
     readonly ratio: number;
   } | null = null;
   private theme: GhosttyTheme;
+  /** The mount's inline background: "" leaves the CSS theme color, else a program-set (OSC 11) one. */
+  private mountBackground = "";
   // App capture can hide keydowns, so only encoded presses qualify for Kitty releases.
   private readonly encodedKeyCodes = new Set<string>();
   private pasteShortcutToken = 0;
@@ -747,10 +749,11 @@ export class GhosttyTerminalSurface {
     updateAccessibleNames();
     mount.replaceChildren(canvas, input, scrollbar);
 
-    const context = canvas.getContext("2d", { alpha: false });
+    // A transparent canvas: the default background is the mount's CSS
+    // --terminal-background (or a program-set one, see render), so a translucent
+    // app shows through the terminal.
+    const context = canvas.getContext("2d");
     if (!context) throw new Error("Canvas 2D is unavailable");
-    context.fillStyle = `rgb(${options.theme.background.r}, ${options.theme.background.g}, ${options.theme.background.b})`;
-    context.fillRect(0, 0, canvas.width, canvas.height);
     const stopObservingI18n = onCurrentMessagesChange(updateAccessibleNames);
     try {
       const fontSize = terminalFontSize(options.font?.size);
@@ -2118,6 +2121,16 @@ export class GhosttyTerminalSurface {
     // Only a full render repaints the padding around the rows in the new default background.
     if (previousBackground && !ghosttyColorsEqual(previousBackground, this.snapshot.background)) {
       this.forceFullRender = true;
+    }
+    // The canvas leaves default-background cells clear, so the mount shows that color.
+    // Keep the CSS theme color (and any translucency) unless a program changed it.
+    const { background } = this.snapshot;
+    const mountBackground = ghosttyColorsEqual(background, this.theme.background)
+      ? ""
+      : `rgb(${background.r}, ${background.g}, ${background.b})`;
+    if (mountBackground !== this.mountBackground) {
+      this.mountBackground = mountBackground;
+      this.mount.style.backgroundColor = mountBackground;
     }
     if (!this.blinkEnabled()) this.cursorOn = true;
     // Move the origin only on full repaint; dirty-row updates cannot mix origins.

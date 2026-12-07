@@ -1,0 +1,239 @@
+/* Glass: window. Color, translucency, the inset layout, and the sidebar peek.
+   The values come from Appearance settings via glass/glassAppearance.ts. This
+   file is inlined at the end of index.css, so it wins ties with rules there. */
+:root {
+  --theme-hue: 240;
+  --theme-saturation: 0%;
+  --theme-dark-lightness: 0%;
+  --sidebar-opacity: 0.44;
+  --window-background-opacity: 0.4;
+  --chat-background-empty-opacity: 0.24;
+  --chat-background-session-opacity: 0.24;
+  --chat-background-position: 50% 50%;
+  --theme-base-dark: hsl(var(--theme-hue) var(--theme-saturation) var(--theme-dark-lightness));
+  --theme-base-light: hsl(var(--theme-hue) var(--theme-saturation) 97%);
+  --chat-background-fade: var(--background);
+}
+
+/* Color: hue and saturation tint every surface of the built-in theme, and
+   lightness moves the dark canvas. Imported themes keep their own palette. */
+html:not(.dark):is(:not([data-theme-id]), [data-theme-id=""]) {
+  --background: var(--theme-base-light);
+  --sidebar: color-mix(in srgb, var(--theme-base-light) 97%, black);
+}
+html:not(.dark):is(:not([data-theme-id]), [data-theme-id=""]) [data-app-sidebar] {
+  --background: var(--theme-base-light);
+  --sidebar: color-mix(in srgb, var(--theme-base-light) 97%, black);
+  --sidebar-stage-fade: var(--sidebar);
+}
+html.dark:is(:not([data-theme-id]), [data-theme-id=""]) {
+  --background: var(--theme-base-dark);
+}
+html.dark:is(:not([data-theme-id]), [data-theme-id=""]) [data-app-sidebar] {
+  --background: color-mix(in srgb, var(--theme-base-dark) 90%, black);
+  --card: color-mix(in srgb, var(--theme-base-dark) 90%, black);
+  --muted: color-mix(in srgb, var(--theme-base-dark) 96%, white);
+  --sidebar: color-mix(in srgb, var(--theme-base-dark) 90%, black);
+  --sidebar-stage-fade: var(--sidebar);
+}
+
+/* Translucency: on macOS desktop the window is transparent and WindowServer
+   blurs the desktop behind it. The body paints one tint (at a window opacity
+   of a 0.4 base plus the sidebar opacity over the rest), and the shell
+   surfaces above it go clear so the tint is never stacked. Floating glass
+   paints the shared glass fill (surfaces.css). Light and dark differ only in
+   the tint lightness and the card washes. */
+html.electron.electron-mac {
+  --glass-base: var(--theme-base-light);
+  --glass-lightness: 97%;
+  --background: transparent;
+  --app-chrome-background: transparent;
+  --toolbar-background: transparent;
+  --card: rgb(255 255 255 / 45%);
+  --surface-raised: rgb(255 255 255 / 55%);
+  --sidebar: transparent;
+  --sidebar-stage-fade: transparent;
+  --surface-grain: none;
+  --chat-background-fade: var(--glass-base);
+  background-color: transparent !important;
+}
+html.electron.electron-mac.dark {
+  --glass-base: var(--theme-base-dark);
+  /* The dark popover mixes from the canvas, which glass makes clear. */
+  --popover: color-mix(in srgb, var(--theme-base-dark) 97%, var(--color-white));
+  --glass-lightness: var(--theme-dark-lightness);
+  --card: rgb(255 255 255 / 3%);
+  --surface-raised: rgb(255 255 255 / 4%);
+}
+html.electron.electron-mac body {
+  background-color: hsl(
+    var(--theme-hue) var(--theme-saturation) var(--glass-lightness) /
+      calc(
+        var(--window-background-opacity) + var(--sidebar-opacity) *
+          (1 - var(--window-background-opacity))
+      )
+  ) !important;
+}
+html.electron.electron-mac [data-app-sidebar] {
+  --background: transparent;
+  --card: transparent;
+  --muted: rgb(0 0 0 / 4%);
+  --sidebar: transparent;
+  --sidebar-stage-fade: transparent;
+}
+html.electron.electron-mac.dark [data-app-sidebar] {
+  --muted: rgb(255 255 255 / 4%);
+}
+/* Main pane glass off: the main pane stays solid and only the sidebar shows through. */
+html.electron.electron-mac:not(.glass-body) [data-slot="sidebar-inset"] {
+  background-color: var(--glass-base);
+}
+html.electron.electron-mac
+  :is(
+    .dialog-glass,
+    .dialog-backdrop,
+    [data-slot="popover-popup"],
+    [data-slot="dialog-popup"],
+    [data-server-browser-surface],
+    [data-mcp-app-fullscreen],
+    [data-slot="checkbox"],
+    [data-slot="radio"]
+  ) {
+  --background: var(--glass-base);
+}
+/* The switch thumb is the light knob on a colored track, never the canvas. */
+html.electron.electron-mac [data-slot="switch-thumb"] {
+  --background: var(--color-white);
+}
+
+/* Collapsed on desktop the sidebar is gone and the title bar starts at the window's
+   edge: the window controls, expand, back, and forward, then the page's own header.
+   Resting on expand floats the sidebar out (SidebarPeek). */
+@media (min-width: 768px) {
+  [data-slot="sidebar-wrapper"][data-sidebar-state="collapsed"] {
+    --workspace-titlebar-content-left: max(
+      0.75rem,
+      calc(
+        var(--workspace-controls-left) + 3 * var(--workspace-titlebar-control-size) + 0.25rem +
+          var(--workspace-titlebar-control-gap)
+      )
+    ) !important;
+  }
+  [data-slot="sidebar-wrapper"][data-sidebar-state="collapsed"] [data-slot="sidebar-container"] {
+    border-color: transparent;
+  }
+}
+
+/* New layout: the sidebar and the title bar sit on the window
+   glass without hairlines, and the workspace below the title bar floats in a
+   rounded card. Appearance > New layout toggles html.layout-inset. Inside the
+   main pane --background goes clear, as glass already makes it on macOS, so
+   the card is the one surface the workspace paints on. The card's fill holds
+   at every width, so backgrounds read the same in a narrow window; only the
+   gap, corners, stroke, and shadow need the room. */
+html.layout-inset {
+  --inset-gap: 0px;
+  --inset-card-background: var(--background);
+}
+html.layout-inset.electron.electron-mac {
+  --inset-card-background: color-mix(in srgb, var(--glass-base) 45%, transparent);
+}
+html.layout-inset [data-slot="sidebar-inset"] {
+  --background: transparent;
+  isolation: isolate;
+  padding: 0 var(--inset-gap) var(--inset-gap) 0;
+  background: var(--sidebar);
+}
+html.layout-inset [data-slot="sidebar-inset"]::before {
+  content: "";
+  position: absolute;
+  inset: var(--workspace-topbar-height) var(--inset-gap) var(--inset-gap) 0;
+  z-index: -1;
+  background: var(--inset-card-background);
+  pointer-events: none;
+}
+@media (min-width: 768px) {
+  html.layout-inset {
+    --inset-gap: 0.375rem;
+    --inset-card-radius: var(--glass-radius-surface);
+    --inset-card-stroke: var(--glass-hairline);
+  }
+  html.layout-inset [data-slot="sidebar-inset"]::before {
+    border: 1px solid var(--inset-card-stroke);
+    border-radius: var(--inset-card-radius);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 8%);
+  }
+  html.layout-inset [data-titlebar-row] {
+    border-bottom-color: transparent;
+  }
+  html.layout-inset [data-app-sidebar] {
+    border-color: transparent;
+  }
+  /* Collapsed, nothing sits left of the card, so it keeps the same gap there. */
+  html.layout-inset [data-sidebar-state="collapsed"] [data-slot="sidebar-inset"] {
+    padding-left: var(--inset-gap);
+  }
+  html.layout-inset [data-sidebar-state="collapsed"] [data-slot="sidebar-inset"]::before {
+    left: var(--inset-gap);
+  }
+  /* The chat art stays inside the card's corners. */
+  html.layout-inset .chat-pane-background::before,
+  html.layout-inset .gradient-blur-background {
+    border-radius: var(--inset-card-radius);
+    overflow: hidden;
+  }
+}
+
+/* The sidebar peeking out over the workspace while collapsed (SidebarPeek): a card
+   below the title bar, inset from the window's edges, with the workspace left
+   undimmed. Its title bar row would repeat the controls the title bar already shows. */
+.sidebar-peek {
+  border-radius: var(--glass-radius-surface);
+  overflow: hidden;
+  background: var(--sidebar);
+  box-shadow:
+    0 12px 32px rgb(0 0 0 / 28%),
+    0 2px 6px rgb(0 0 0 / 16%);
+  animation: sidebar-peek-in 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.sidebar-peek::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 1px solid var(--glass-hairline);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.sidebar-peek > [data-titlebar-row] {
+  display: none;
+}
+/* Closing, it fades where it stands and lets the pointer through. */
+.sidebar-peek[data-closing] {
+  pointer-events: none;
+  animation: sidebar-peek-out 200ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+/* The narrow window's sidebar sheet floats over the chat the same way. */
+html.electron.electron-mac :is(.sidebar-peek, [data-sidebar="sidebar"][data-mobile="true"]) {
+  background: var(--glass-fill-strong);
+  -webkit-backdrop-filter: blur(var(--glass-blur-radius));
+  backdrop-filter: blur(var(--glass-blur-radius));
+}
+@keyframes sidebar-peek-in {
+  from {
+    opacity: 0;
+    transform: translateX(-0.75rem);
+  }
+}
+@keyframes sidebar-peek-out {
+  to {
+    opacity: 0;
+    transform: translateX(-0.75rem);
+  }
+}
+/* Near-instant rather than none, so the close still ends and unmounts. */
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-peek {
+    animation-duration: 1ms !important;
+  }
+}
