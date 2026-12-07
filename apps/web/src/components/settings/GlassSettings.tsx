@@ -33,6 +33,8 @@ import {
   setChatBackgroundImage,
   addChatBackground,
   ASCII_BACKGROUND_SLOT,
+  NO_BACKGROUND_SLOT,
+  isAsciiScene,
   isBackgroundSlot,
   setChatBackgroundSlot,
   showingBackgroundFocus,
@@ -40,6 +42,7 @@ import {
   updateBackgroundFocus,
   updateGlassAppearance,
 } from "../../glass/glassAppearance";
+import { ASCII_SCENES, asciiSceneLabel } from "../../glass/asciiScene";
 import { BackgroundVideo } from "../../glass/BackgroundVideo";
 import { GradientBlurBackground } from "../../glass/GradientBlurBackground";
 import { useFocalBackgroundRef } from "../../glass/focalPoint";
@@ -58,6 +61,7 @@ import {
   DialogPopup,
   DialogTitle,
 } from "../ui/dialog";
+import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { Spinner } from "../ui/spinner";
 import { Switch } from "../ui/switch";
 import { Toggle, ToggleGroup } from "../ui/toggle-group";
@@ -671,11 +675,11 @@ export function ChatBackgroundSettingsSection() {
         description={
           flipShortcut
             ? gt(
-                "ASCII is an animated scene; each numbered background has its own image, and + adds one. {shortcut} steps through them all; an empty one shows none.",
+                "ASCII is an animated scene; each numbered background has its own image, and + adds one. {shortcut} steps through them all; Off or an empty one shows none.",
                 { shortcut: flipShortcut },
               )
             : gt(
-                "ASCII is an animated scene; each numbered background has its own image, and + adds one. Background: Flip in Keyboard Shortcuts steps through them all; an empty one shows none.",
+                "ASCII is an animated scene; each numbered background has its own image, and + adds one. Background: Flip in Keyboard Shortcuts steps through them all; Off or an empty one shows none.",
               )
         }
         control={
@@ -684,6 +688,7 @@ export function ChatBackgroundSettingsSection() {
               label={gt("Background")}
               value={String(backgroundSlot)}
               options={[
+                { value: String(NO_BACKGROUND_SLOT), label: gt("Off") },
                 { value: String(ASCII_BACKGROUND_SLOT), label: "ASCII" },
                 ...Array.from({ length: backgroundCount }, (_, index) => ({
                   value: String(index + 1),
@@ -718,12 +723,43 @@ export function ChatBackgroundSettingsSection() {
           </div>
         }
       />
-      {backgroundSlot === ASCII_BACKGROUND_SLOT ? (
+      {backgroundSlot === NO_BACKGROUND_SLOT ? null : backgroundSlot === ASCII_BACKGROUND_SLOT ? (
         <SettingsRow
-          title={gt("ASCII ocean")}
-          description={gt(
-            "Sharks hunt schools of fish across the glass. Move the pointer to scare the fish; click to splash. It follows light and dark.",
-          )}
+          title={gt("ASCII scene")}
+          description={
+            a.asciiScene === "ocean"
+              ? gt(
+                  "Sharks hunt schools of fish across the glass. Move the pointer to scare the fish; click to splash. It follows light and dark.",
+                )
+              : gt("An animated halftone scene from ascii.rest, drawn in its own colors.")
+          }
+          resetAction={
+            <ResetButton ariaLabel={gt("Reset ASCII scene to default")} keys={["asciiScene"]} />
+          }
+          control={
+            <Select
+              value={a.asciiScene}
+              onValueChange={(asciiScene) => {
+                if (isAsciiScene(asciiScene)) updateGlassAppearance({ asciiScene });
+              }}
+            >
+              <SelectTrigger size="sm" className="w-44" aria-label={gt("ASCII scene")}>
+                <SelectValue>
+                  {a.asciiScene === "ocean" ? gt("Ocean") : asciiSceneLabel(a.asciiScene)}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectPopup align="end" alignItemWithTrigger={false}>
+                <SelectItem hideIndicator value="ocean">
+                  {gt("Ocean")}
+                </SelectItem>
+                {ASCII_SCENES.map((scene) => (
+                  <SelectItem hideIndicator key={scene} value={scene}>
+                    {asciiSceneLabel(scene)}
+                  </SelectItem>
+                ))}
+              </SelectPopup>
+            </Select>
+          }
         />
       ) : (
         <BackgroundImagePicker

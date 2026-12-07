@@ -17,7 +17,7 @@ describe("normalizeGlassAppearance", () => {
       darkLightness: 80,
       sidebarOpacity: 0,
       blurRadius: 12.6,
-      backgroundEmptyOpacity: 1,
+      backgroundEmptyOpacity: 3,
       backgroundSessionOpacity: 0,
       backgroundFocus: [{ x: -20, y: 33.4 }, { x: 140 }],
     });
@@ -27,7 +27,7 @@ describe("normalizeGlassAppearance", () => {
       darkLightness: 30,
       sidebarOpacity: 0.15,
       blurRadius: 13,
-      backgroundEmptyOpacity: 0.65,
+      backgroundEmptyOpacity: 1,
       backgroundSessionOpacity: 0.05,
       backgroundFocus: [
         { x: 0, y: 33 },
@@ -35,6 +35,11 @@ describe("normalizeGlassAppearance", () => {
         { x: 50, y: 50 },
       ],
     });
+  });
+
+  it("keeps a known ASCII scene and drops an unknown one", () => {
+    expect(normalizeGlassAppearance({ asciiScene: "kyoto-dusk" }).asciiScene).toBe("kyoto-dusk");
+    expect(normalizeGlassAppearance({ asciiScene: "nowhere" }).asciiScene).toBe("ocean");
   });
 
   it("starts every slot from the old shared focal point", () => {
