@@ -5,6 +5,7 @@ import {
   prepareBackgroundEffect,
   type BackgroundEffect,
 } from "./backgroundEffects";
+import { ASCII_SCENES } from "./asciiScene";
 import {
   decodeFirstFrame,
   deleteImage,
@@ -50,6 +51,8 @@ export interface GlassAppearance {
   readonly backgroundSessionOpacity: number;
   /** Each background slot's focal point, slot 1 first. */
   readonly backgroundFocus: readonly BackgroundFocus[];
+  /** What the ASCII background plays: the ocean, or one of the ascii.rest scenes. */
+  readonly asciiScene: string;
 }
 
 export const GLASS_LIMITS = {
@@ -58,7 +61,7 @@ export const GLASS_LIMITS = {
   darkLightness: { min: 0, max: 30 },
   sidebarOpacity: { min: 0.15, max: 1 },
   blurRadius: { min: 1, max: 64 },
-  backgroundOpacity: { min: 0.05, max: 0.65 },
+  backgroundOpacity: { min: 0.05, max: 1 },
   backgroundFocus: { min: 0, max: 100 },
 } as const;
 
@@ -77,7 +80,11 @@ export const DEFAULT_GLASS_APPEARANCE: GlassAppearance = {
   backgroundEmptyOpacity: 0.24,
   backgroundSessionOpacity: 0.24,
   backgroundFocus: [DEFAULT_BACKGROUND_FOCUS, DEFAULT_BACKGROUND_FOCUS, DEFAULT_BACKGROUND_FOCUS],
+  asciiScene: "ocean",
 };
+
+export const isAsciiScene = (value: unknown): value is string =>
+  value === "ocean" || ASCII_SCENES.includes(value as string);
 
 export const BACKGROUND_EFFECTS: readonly BackgroundEffect[] = [
   "none",
@@ -156,9 +163,11 @@ const IMAGE_KEY = "chat-background";
 /*
  * Global backgrounds. Slot 0 is the built-in animated ASCII scene and the
  * default; image slots are numbered from 1. "+" adds one at the end, and Mod+B
- * steps through them all and round again. An empty slot shows no background.
+ * steps through them all and round again. An empty slot shows no background,
+ * and so does Off (-1), which Mod+B leaves for the ASCII scene.
  */
 export type BackgroundSlot = number;
+export const NO_BACKGROUND_SLOT = -1;
 export const ASCII_BACKGROUND_SLOT = 0;
 // v2: the ASCII scene arrived as the default, so every device starts on it once.
 const SLOT_KEY = "t3code:glass-background-slot:v2";
@@ -170,7 +179,9 @@ const nextSlot = (slot: BackgroundSlot): BackgroundSlot => (slot + 1) % (state.b
 
 export function isBackgroundSlot(value: unknown): value is BackgroundSlot {
   return (
-    Number.isInteger(value) && (value as number) >= 0 && (value as number) <= state.backgroundCount
+    Number.isInteger(value) &&
+    (value as number) >= NO_BACKGROUND_SLOT &&
+    (value as number) <= state.backgroundCount
   );
 }
 
@@ -253,6 +264,7 @@ export function normalizeGlassAppearance(raw: unknown): GlassAppearance {
       d.backgroundSessionOpacity,
     ),
     backgroundFocus: normalizeSlotFocus(input),
+    asciiScene: isAsciiScene(input.asciiScene) ? input.asciiScene : d.asciiScene,
   };
 }
 
@@ -448,7 +460,7 @@ export function updateGlassAppearance(patch: Partial<GlassAppearance>) {
 
 /** Moves the focal point of the background that's showing. */
 export function updateBackgroundFocus(focus: BackgroundFocus) {
-  if (state.backgroundSlot === ASCII_BACKGROUND_SLOT) return;
+  if (state.backgroundSlot <= ASCII_BACKGROUND_SLOT) return;
   const backgroundFocus = [...state.appearance.backgroundFocus];
   backgroundFocus[state.backgroundSlot - 1] = focus;
   updateGlassAppearance({ backgroundFocus });
@@ -516,7 +528,7 @@ function showImage(entry: SlotImage | null) {
 }
 
 async function loadSlot(slot: BackgroundSlot): Promise<SlotImage | null> {
-  if (slot === ASCII_BACKGROUND_SLOT) return null;
+  if (slot <= ASCII_BACKGROUND_SLOT) return null;
   if (!loadedSlots.has(slot)) {
     const blob = await readImage(slotImageKey(slot));
     // A choice made while this read was in flight wins.
@@ -545,7 +557,7 @@ function prewarmSlot(slot: BackgroundSlot) {
 /** Sets the image of the slot that's showing. */
 export async function setChatBackgroundImage(file: Blob): Promise<void> {
   const slot = state.backgroundSlot;
-  if (slot === ASCII_BACKGROUND_SLOT) return;
+  if (slot <= ASCII_BACKGROUND_SLOT) return;
   await writeImage(slotImageKey(slot), file);
   const entry = storeSlotImage(slot, file);
   if (state.backgroundSlot === slot) showImage(entry);
@@ -569,7 +581,7 @@ export async function addChatBackground(file: Blob): Promise<void> {
 export async function removeChatBackgroundImage(): Promise<void> {
   const slot = state.backgroundSlot;
   const count = state.backgroundCount;
-  if (slot === ASCII_BACKGROUND_SLOT) return;
+  if (slot <= ASCII_BACKGROUND_SLOT) return;
   if (count === 1) {
     await deleteImage(slotImageKey(slot));
     storeSlotImage(slot, null);
@@ -631,7 +643,7 @@ export function initGlassAppearance() {
   if (initialized || typeof document === "undefined") return;
   initialized = true;
   const backgroundCount = readInteger(COUNT_KEY, 1, DEFAULT_BACKGROUND_COUNT);
-  const storedSlot = readInteger(SLOT_KEY, 0, ASCII_BACKGROUND_SLOT);
+  const storedSlot = readInteger(SLOT_KEY, NO_BACKGROUND_SLOT, ASCII_BACKGROUND_SLOT);
   setState({
     ...state,
     appearance: readStored(),

@@ -137,6 +137,16 @@ describe("background slots", () => {
     expect(images.size).toBe(0);
   });
 
+  it("turns the background off, and flips from Off to the ASCII scene", async () => {
+    await setChatBackgroundSlot(-1);
+    expect(getGlassState()).toMatchObject({ backgroundSlot: -1, imageUrl: null });
+    await setChatBackgroundImage(new Blob(["ignored"]));
+    expect(getGlassState().imageUrl).toBeNull();
+    expect(localStorage.getItem("t3code:glass-background-slot:v2")).toBe("-1");
+    flipChatBackground();
+    await vi.waitFor(() => expect(getGlassState().backgroundSlot).toBe(0));
+  });
+
   it("plays a GIF or a video as it is, without the effect", async () => {
     await setChatBackgroundSlot(1);
     applied.length = 0;

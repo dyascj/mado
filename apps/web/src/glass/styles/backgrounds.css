@@ -48,7 +48,8 @@
 .chat-pane-background[data-session-empty="false"] .ascii-ocean-background {
   opacity: var(--chat-background-session-opacity);
 }
-html:not(.dark) .ascii-ocean-background {
+/* The scenes are colored artwork, so they keep their colors in light mode. */
+html:not(.dark) .ascii-ocean-background:not([data-ascii-scene]) {
   filter: invert(1) hue-rotate(180deg);
 }
 .chat-pane-background[data-project-chat-background="true"] .ascii-ocean-background,
