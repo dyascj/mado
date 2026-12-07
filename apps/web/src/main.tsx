@@ -6,6 +6,7 @@ import "@fontsource-variable/inter";
 import "./index.css";
 
 import { trackKeyboardLayout } from "@t3tools/shared/keyboardLayout";
+import { initGlassAppearance } from "./glass/glassAppearance";
 import { hasCloudPublicConfig, resolveCloudPublicConfig } from "./cloud/publicConfig";
 import { isElectron } from "./env";
 import { startAppServices } from "./appInit";
@@ -17,6 +18,7 @@ const stopTrackingKeyboardLayout = trackKeyboardLayout();
 import.meta.hot?.dispose(stopTrackingKeyboardLayout);
 
 const router = startAppServices();
+initGlassAppearance();
 
 const cloudConfig = resolveCloudPublicConfig();
 const { clerkPublishableKey } = cloudConfig;

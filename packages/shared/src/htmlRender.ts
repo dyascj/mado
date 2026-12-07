@@ -26,6 +26,9 @@ import {
   filePreviewScroll,
 } from "./htmlRender/assets.generated.ts";
 import { graphemeCutIndex } from "./String.ts";
+import { HTML_RENDER_VISUAL_KIT } from "./htmlRenderVisuals.ts";
+
+export { HTML_RENDER_VISUAL_GUIDE } from "./htmlRenderVisuals.ts";
 
 export const HTML_RENDER_TOOL_NAME = "html_render";
 export const HTML_RENDER_MIN_HEIGHT = 80;
@@ -180,14 +183,15 @@ const FIXED_COLORS = {
     successForeground: "#047857",
     info: "#3b82f6",
     infoForeground: "#1d4ed8",
-    chart: ["#0d9488", "#d97706", "#9333ea", "#e11d48", "#65a30d"],
+    // Series 2-6 after the accent: green, violet, orange, pink, blue.
+    chart: ["#0a924b", "#863ad2", "#d96700", "#d12c80", "#0077d7"],
   },
   dark: {
     success: "#10b981",
     successForeground: "#34d399",
     info: "#3b82f6",
     infoForeground: "#60a5fa",
-    chart: ["#2dd4bf", "#fbbf24", "#c084fc", "#fb7185", "#a3e635"],
+    chart: ["#4fd57f", "#b77df8", "#fea247", "#fa78b2", "#3faff3"],
   },
 } as const;
 
@@ -522,6 +526,7 @@ function bootstrapMarkup(markup: string): string {
     `<style id="t3-theme">${defaultCss}</style>`,
     `<style>${baseCss}</style>`,
     `<script>${bootstrap}</script>`,
+    `<script>${HTML_RENDER_VISUAL_KIT}</script>`,
   ].join("");
 }
 

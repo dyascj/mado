@@ -49,6 +49,7 @@ import { AttachmentImage } from "../media/AttachmentImage";
 import { Button } from "../ui/button";
 import { Dialog, DialogPopup, DialogTitle } from "../ui/dialog";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
+import { ComposerControl } from "./ComposerControl";
 import { ComposerImageThumbnail } from "./ComposerImageThumbnail";
 import { isQueuedFileAttachment } from "./queuedMessageEdit";
 import { fileFitsUploadLimit } from "./composerAttachmentFiles";
@@ -861,10 +862,8 @@ export function ComposerAttachButton({
     return (
       <SharedTooltipTrigger
         render={
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
+          <ComposerControl
+            className="size-7 px-0 text-muted-foreground hover:text-foreground sm:size-6.5"
             onPointerDown={(event) => event.preventDefault()}
             onClick={onOpenPicker}
             aria-label={gt`Attach files`}
@@ -886,10 +885,8 @@ export function ComposerAttachButton({
         render={
           <MenuTrigger
             render={
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
+              <ComposerControl
+                className="size-7 px-0 text-muted-foreground hover:text-foreground sm:size-6.5"
                 aria-label={gt`Attach files or a folder`}
               />
             }

@@ -3,6 +3,9 @@
 @import "tailwindcss";
 /* The terminal surface builds its DOM with utility classes from the shared package. */
 @source "../../../packages/terminal-ghostty/src";
+@import "./glass/styles/composer.css";
+@import "./glass/styles/transcript.css";
+@import "./glass/styles/shell.css";
 
 /* Resizing changes this value every frame. Only width consumers opt into inheriting it. */
 @property --resizable-width {
@@ -205,6 +208,14 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --text-4xs--line-height: 1;
   --text-5xs: 0.4375rem;
   --text-5xs--line-height: 1;
+  /* Run status dots and the activity blue, readable in both themes. The light
+     blue holds 4.5:1 as text on the light canvas. */
+  --color-status-working: light-dark(#1a66c9, #459bf7);
+  --color-status-done: light-dark(var(--color-teal-600), var(--color-teal-400));
+  --color-status-failed: light-dark(var(--color-red-600), var(--color-red-400));
+  /* Menu rows and settings row titles (13px). */
+  --text-tab: 0.8125rem;
+  --text-tab--line-height: 1.25;
   /* Motion. drawer is the decelerating curve for surfaces that slide or pop in
      (composer context, pills). */
   --inset-shadow-control-highlight: 0 1px rgb(255 255 255 / 16%);
@@ -264,6 +275,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --color-update: var(--update);
   --color-success-foreground: var(--success-foreground);
   --color-success: var(--success);
+  --color-activity: light-dark(#1a66c9, #459bf7);
   --color-diff-addition: var(--diff-addition);
   --color-diff-deletion: var(--diff-deletion);
   --color-diff-addition-foreground: var(--diff-addition-foreground);
@@ -2916,3 +2928,10 @@ code {
 .messages-timeline-scroll:focus-visible {
   outline: none;
 }
+
+/* Mado glass: the fork's window, background, and surface styles. They are
+   inlined here, after every rule above, so they win ties the way they would
+   if written in place. Keep new fork rules in these files, not in this one. */
+@import "./glass/styles/window.css";
+@import "./glass/styles/backgrounds.css";
+@import "./glass/styles/surfaces.css";

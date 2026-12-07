@@ -153,9 +153,9 @@ export function V2LifecycleRow(props: {
       return (
         <div
           data-v2-item-type={item.type}
-          className="flex min-w-0 items-center gap-3 rounded-lg border border-border/60 p-3"
+          className="flex min-w-0 items-center gap-3 rounded-xl border border-foreground/10 bg-foreground/[0.03] p-3"
         >
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted/60">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-foreground/5">
             <MessageSquareIcon className="size-4 text-secondary-label" aria-hidden />
           </span>
           <span
@@ -279,7 +279,7 @@ function SubagentAvatar({
         "relative inline-flex shrink-0 items-center justify-center",
         // The inset keeps the logo where a centered 16px icon sits in the 24px timeline column.
         plain && showBadge ? "h-6 min-w-6 pl-1" : "size-6",
-        !plain && "rounded-full border border-border/70 bg-muted ring-2 ring-background",
+        !plain && "rounded-full border border-foreground/10 bg-foreground/5 ring-2 ring-background",
         // Room for the account tab, so the next stacked avatar does not cover it.
         driver && showBadge && !plain && "mr-5",
       )}

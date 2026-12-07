@@ -33,6 +33,7 @@ import { isRightPanelOpen, selectActiveRightPanel, useRightPanelStore } from "..
 import { selectThreadTerminalUiState, useTerminalUiStateStore } from "../terminalUiStateStore";
 import { cn, isMacPlatform } from "../lib/utils";
 import { primaryServerKeybindingsAtom } from "../state/server";
+import { useBackgroundFlipShortcut } from "../glass/useBackgroundFlipShortcut";
 import { useClientSettings, useEnvironmentIdentificationMode } from "../hooks/useSettings";
 import {
   PanelAnimationSuppressionProvider,
@@ -43,8 +44,9 @@ import { BackgroundThreadAnnouncer } from "./BackgroundThreadAnnouncer";
 import { HistorySwipeNavigation } from "./HistorySwipeNavigation";
 import { RecentThreadSwitcher } from "./recentThreads/RecentThreadSwitcher";
 import ThreadSidebar from "./Sidebar";
-import { SidebarBrandWidthProbe } from "./sidebar/SidebarChrome";
+import { HistoryNavigationButton } from "./sidebar/SidebarChrome";
 import { isAppModalPage } from "./sidebar/mainAppLocation";
+import { SidebarPeek } from "./sidebar/SidebarPeek";
 import type { SidebarRouteReveal } from "./sidebar/routeReveal";
 import { useSidebarStageBackdropVariant } from "./SidebarStageBackdrop";
 import {
@@ -68,6 +70,7 @@ import { appAtomRegistry } from "../rpc/atomRegistry";
 import { registerCommands, registerMenuAction } from "../shortcuts/dispatcher";
 import { resolveThreadRouteRef } from "../threadRoutes";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
+import { Tooltip, TooltipPopup, TooltipTrigger } from "./ui/tooltip";
 
 const MACOS_TRAFFIC_LIGHTS_LEFT_INSET = "var(--desktop-window-controls-inset, 90px)";
 
@@ -318,12 +321,18 @@ function registerAppShellCommands(router: AnyRouter, shellElement: Element): () 
   };
 }
 
+/** Collapsed on desktop the sidebar is off screen, so its content unmounts until it opens. */
+function ExpandedSidebarContent({ children }: { children: ReactNode }) {
+  const { isMobile, state } = useSidebar();
+  return !isMobile && state === "collapsed" ? null : children;
+}
+
 function SidebarControl({ showSidebar }: { readonly showSidebar: boolean }) {
   const gt = useGT();
   const router = useRouter();
   const usagePageOpen = useLocation({ select: (location) => location.pathname === "/usage" });
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);
-  const { toggleSidebar } = useSidebar();
+  const { toggleSidebar, isMobile } = useSidebar();
   const mobileSidebarSheetMounted = useMobileSidebarSheetMounted();
   const isSidebarVisible = useSidebarVisibility();
   const environmentIdentificationMode = useEnvironmentIdentificationMode();
@@ -387,6 +396,41 @@ function SidebarControl({ showSidebar }: { readonly showSidebar: boolean }) {
       node === null ? undefined : registerAppShellCommands(router, node),
   );
 
+  // On desktop the toggle lives in the sidebar header when open. Collapsed, the
+  // title bar carries the toggle, back, and forward here, in the same spot. The
+  // element stays mounted either way so the shell's commands stay registered.
+  if (!isMobile) {
+    return (
+      <div
+        ref={appShellCommandsRef}
+        className={cn(
+          "fixed left-[var(--workspace-controls-left)] top-[var(--workspace-controls-top)] z-50 ml-px flex h-[var(--workspace-topbar-height)] items-center gap-0.5",
+          isSidebarVisible && "hidden",
+        )}
+        data-sidebar-control=""
+      >
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <SidebarTrigger aria-label={gt`Expand sidebar`} data-sidebar-peek-trigger="" />
+            }
+          />
+          <TooltipPopup side="bottom">
+            {shortcutLabel
+              ? gt`Expand sidebar (${{ shortcut: shortcutLabel }})`
+              : gt`Expand sidebar`}
+          </TooltipPopup>
+        </Tooltip>
+        {isElectron ? (
+          <>
+            <HistoryNavigationButton direction="back" onBackdrop={false} />
+            <HistoryNavigationButton direction="forward" onBackdrop={false} />
+          </>
+        ) : null}
+      </div>
+    );
+  }
+
   return (
     <div
       ref={appShellCommandsRef}
@@ -433,6 +477,7 @@ export function AppSidebarLayout({
     observedKey: null,
     pendingKey: null,
   }));
+  useBackgroundFlipShortcut();
   const { active: panelAnimationsActive, durationMs: panelAnimationDurationMs } =
     usePanelAnimationSettings();
   // The rendered route, not the location: a navigation moves the location one commit before
@@ -447,9 +492,9 @@ export function AppSidebarLayout({
   const [sidebarWidth, setSidebarWidth] = useState(readInitialThreadSidebarWidth);
   // A clamped drag may not change width, so viewport changes need a separate subscription.
   const viewportWidth = useSyncExternalStore(subscribeToViewportWidth, readViewportWidth);
-  const [brandWidth, setBrandWidth] = useState(0);
   const interfaceFontSize = useClientSettings((settings) => settings.fontSizeInterface);
-  const sidebarMinimumWidth = resolveThreadSidebarMinimumWidth(brandWidth, interfaceFontSize);
+  // The header no longer shows a brand to measure, so only the font-scaled floor applies.
+  const sidebarMinimumWidth = resolveThreadSidebarMinimumWidth(0, interfaceFontSize);
   const sidebarMaximumWidth = resolveThreadSidebarMaximumWidth(viewportWidth, sidebarMinimumWidth);
   const resetSidebarWidth = () => {
     try {
@@ -474,6 +519,9 @@ export function AppSidebarLayout({
     ...windowControlsInsetStyle,
   } as CSSProperties;
 
+  // Collapsed, the sidebar unmounts it, so the peek is this content's one instance.
+  const expandedSidebar = <ThreadSidebar routeReveal={sidebarRouteReveal} />;
+
   return (
     <PanelAnimationSuppressionProvider value={panelAnimationsSuppressed}>
       <SidebarProvider
@@ -485,7 +533,6 @@ export function AppSidebarLayout({
       >
         {showSidebar ? (
           <>
-            <SidebarBrandWidthProbe isElectron={isElectron} onWidthChange={setBrandWidth} />
             <Sidebar
               side="left"
               collapsible="offcanvas"
@@ -505,9 +552,10 @@ export function AppSidebarLayout({
               }}
               style={windowControlsInsetStyle}
             >
-              <ThreadSidebar routeReveal={sidebarRouteReveal} />
+              <ExpandedSidebarContent>{expandedSidebar}</ExpandedSidebarContent>
               <SidebarRail onDoubleClick={resetSidebarWidth} />
             </Sidebar>
+            <SidebarPeek>{expandedSidebar}</SidebarPeek>
           </>
         ) : null}
         {children}

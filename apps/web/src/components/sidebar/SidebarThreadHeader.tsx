@@ -1,3 +1,7 @@
+/**
+ * Sidebar header: search, project filter, new thread, then pages. The scope picker
+ * is passed in, and `searchFieldRef` lets its popup anchor to the search field's width.
+ */
 import { useGT } from "gt-react";
 import { SearchIcon, SquarePenIcon, XIcon } from "lucide-react";
 import {
@@ -8,14 +12,14 @@ import {
   type RefObject,
 } from "react";
 
-import { cn } from "~/lib/utils";
 import { Button } from "../ui/button";
 import { SidebarInput, SidebarMenuButton } from "../ui/sidebar";
-import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { textDirection } from "~/textDirection";
+import { useSidebarPageLinks } from "./SidebarChrome";
 
 export interface SidebarThreadHeaderProps {
-  hasProjects: boolean;
+  searchFieldRef?: RefObject<HTMLDivElement | null>;
+  /** The project scope combobox, rendered as the row under search. */
   projectScope: ReactNode;
   onNewThread: (event: ReactMouseEvent) => void;
   newThreadDisabled: boolean;
@@ -34,7 +38,7 @@ export interface SidebarThreadHeaderProps {
 }
 
 export function SidebarThreadHeader({
-  hasProjects,
+  searchFieldRef,
   projectScope,
   onNewThread,
   newThreadDisabled,
@@ -56,13 +60,14 @@ export function SidebarThreadHeader({
   // Shrinking results can remove the active option; never leave aria-activedescendant pointing at it.
   const activeResultExists =
     activeSearchResultIndex >= 0 && activeSearchResultIndex < searchResultCount;
-  const newThreadLabel = newThreadShortcutLabel
-    ? gt`New thread (${{ shortcut: newThreadShortcutLabel }})`
-    : gt`New thread`;
+  const pageLinks = useSidebarPageLinks();
 
   return (
-    <div className="isolate flex items-center gap-1">
-      <div className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium text-sidebar-muted-foreground hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-within:bg-sidebar-row-hover focus-within:text-sidebar-foreground focus-within:ring-1 focus-within:ring-inset focus-within:ring-ring/70">
+    <div className="flex flex-col gap-px">
+      <div
+        ref={searchFieldRef}
+        className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium text-sidebar-muted-foreground hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-within:bg-sidebar-row-hover focus-within:text-sidebar-foreground focus-within:ring-1 focus-within:ring-inset focus-within:ring-ring/70"
+      >
         <SearchIcon className="size-4 shrink-0 text-(--sidebar-icon-color)" />
         <SidebarInput
           ref={searchInputRef}
@@ -102,67 +107,58 @@ export function SidebarThreadHeader({
           </Button>
         ) : null}
       </div>
-      <div className="flex shrink-0 items-center">
-        {hasProjects ? projectScope : null}
-        <SidebarHeaderIconButton
-          label={gt`New thread`}
-          tooltip={
-            showNewThreadInProjectHint ? (
-              <span className="flex flex-col gap-0.5">
-                <span>{newThreadLabel}</span>
-                <span className="text-muted-foreground">
-                  {newThreadInProjectShortcutLabel
-                    ? gt`New thread in current project: Shift+click (${{ shortcut: newThreadInProjectShortcutLabel }})`
-                    : gt`New thread in current project: Shift+click`}
-                </span>
-              </span>
-            ) : (
-              newThreadLabel
-            )
-          }
-          disabled={newThreadDisabled}
-          onClick={onNewThread}
+      {projectScope}
+      <SidebarHeaderRow
+        label={gt`New thread`}
+        trailing={newThreadShortcutLabel}
+        title={
+          showNewThreadInProjectHint
+            ? newThreadInProjectShortcutLabel
+              ? gt`New thread in current project: Shift+click (${{ shortcut: newThreadInProjectShortcutLabel }})`
+              : gt`New thread in current project: Shift+click`
+            : undefined
+        }
+        disabled={newThreadDisabled}
+        onClick={onNewThread}
+      >
+        <SquarePenIcon />
+      </SidebarHeaderRow>
+      <div aria-hidden className="mx-2 my-1 h-px bg-sidebar-border" />
+      {pageLinks.map((link) => (
+        <SidebarHeaderRow
+          key={link.label}
+          label={link.label}
+          isActive={link.active}
+          onClick={link.onSelect}
         >
-          <SquarePenIcon />
-        </SidebarHeaderIconButton>
-      </div>
+          {link.icon}
+        </SidebarHeaderRow>
+      ))}
     </div>
   );
 }
 
-export function SidebarHeaderIconButton({
+/**
+ * One labeled row of the header. Spreads unknown props through so it can
+ * serve as a popup trigger's render target; children are the leading icon.
+ */
+export function SidebarHeaderRow({
   label,
-  tooltip = label,
-  className,
+  trailing,
   children,
   ...rest
 }: {
-  label: string;
-  tooltip?: ReactNode;
-  className?: string | undefined;
+  label: ReactNode;
+  trailing?: ReactNode;
   children?: ReactNode;
-} & Omit<
-  ComponentProps<typeof SidebarMenuButton>,
-  "children" | "className" | "tooltip" | "isActive" | "aria-label"
->) {
+} & Omit<ComponentProps<typeof SidebarMenuButton>, "children" | "className" | "tooltip">) {
   return (
-    <SharedTooltipTrigger
-      render={
-        <SidebarMenuButton
-          size="icon"
-          type="button"
-          aria-label={label}
-          {...rest}
-          className={cn("relative size-7 shrink-0 not-pointer-fine:overflow-visible", className)}
-        />
-      }
-      label={tooltip}
-    >
+    <SidebarMenuButton type="button" {...rest}>
       {children}
-      <span
-        aria-hidden
-        className="absolute left-1/2 top-1/2 -z-10 size-[max(100%,3rem)] -translate-1/2 pointer-fine:hidden"
-      />
-    </SharedTooltipTrigger>
+      <span className="min-w-0 flex-1 truncate">{label}</span>
+      {trailing ? (
+        <span className="shrink-0 text-2xs text-muted-foreground/70">{trailing}</span>
+      ) : null}
+    </SidebarMenuButton>
   );
 }

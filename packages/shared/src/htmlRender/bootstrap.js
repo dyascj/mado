@@ -18,6 +18,7 @@ function applyTheme(sheet, theme) {
       css += name + ":" + String(value).replace(/[;{}<>]/g, "") + ";";
   }
   sheet.textContent = css + "}";
+  window.dispatchEvent(new Event("t3-theme"));
 }
 
 function installTheme(sheet) {
