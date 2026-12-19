@@ -86,7 +86,10 @@ describe("sidebar toggle shortcut", () => {
       document.documentElement.style.fontSize = "16px";
       await page.viewport(375, 800);
       await vi.waitFor(() => {
-        const mobileTriggerRect = triggerIcon.getBoundingClientRect();
+        // Mado mounts a different toggle on mobile, so query it again.
+        const mobileTriggerRect = screen.container
+          .querySelector<SVGElement>('[data-sidebar="trigger"] svg')!
+          .getBoundingClientRect();
         const mobileFooterRect = footerIcon.getBoundingClientRect();
         expect(mobileTriggerRect.left + mobileTriggerRect.width / 2).toBeCloseTo(
           mobileFooterRect.left + mobileFooterRect.width / 2,

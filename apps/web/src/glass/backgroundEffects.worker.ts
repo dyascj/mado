@@ -34,6 +34,7 @@ const sources = new Map<string, Source>();
 const rendered = new Map<string, Blob>();
 
 function post(id: number, result?: Blob, error?: string) {
+  // oxlint-disable-next-line unicorn/require-post-message-target-origin -- a worker's postMessage takes no origin
   self.postMessage({ id, result, error });
 }
 

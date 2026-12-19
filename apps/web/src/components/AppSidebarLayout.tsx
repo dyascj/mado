@@ -404,7 +404,7 @@ function SidebarControl({ showSidebar }: { readonly showSidebar: boolean }) {
       <div
         ref={appShellCommandsRef}
         className={cn(
-          "fixed left-[var(--workspace-controls-left)] top-[var(--workspace-controls-top)] z-50 ml-px flex h-[var(--workspace-topbar-height)] items-center gap-0.5",
+          "fixed left-[var(--workspace-controls-left)] top-[var(--workspace-controls-top)] z-50 flex h-[var(--workspace-topbar-height)] items-center gap-0.5",
           isSidebarVisible && "hidden",
         )}
         data-sidebar-control=""

@@ -1,4 +1,5 @@
 import type { ServerProvider } from "@t3tools/contracts";
+import { mSource } from "gt-react";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
@@ -7,6 +8,7 @@ import {
   groupSkills,
   skillProviderTabs,
 } from "./skillsCatalog";
+import type { MessageResolver } from "../i18n/messages";
 
 const skill = (name: string, path: string) => ({ name, path, enabled: true });
 const provider = (instanceId: string, extra: Partial<ServerProvider>) =>
@@ -79,7 +81,7 @@ describe("groupSkills", () => {
     ).toEqual(["claude:7", "codex:1"]);
     const claude = entries.filter((entry) => entry.provider.instanceId === "claude");
     expect(
-      groupSkills(claude).map((group) => [
+      groupSkills(claude, mSource as MessageResolver).map((group) => [
         group.label,
         group.entries.map((entry) => entry.skill.name),
       ]),

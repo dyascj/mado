@@ -3730,7 +3730,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     shortcutLabelForCommand(keybindings, "chat.new") ??
     (canReuseCurrentProject ? shortcutLabelForCommand(keybindings, "chat.newLocal") : undefined);
   const newThreadInProjectShortcutLabel = shortcutLabelForCommand(keybindings, "chat.newLocal");
-  const scopedProjectNames = scopedProjectGroups.map((project) => project.displayName).join(", ");
   return (
     <SidebarFolderDrop>
       <SidebarChromeHeader isElectron={isElectron} />

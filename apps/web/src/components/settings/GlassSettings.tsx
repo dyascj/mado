@@ -49,7 +49,6 @@ import { useFocalBackgroundRef } from "../../glass/focalPoint";
 import { useBackgroundEffectUrl } from "../../glass/projectChatBackground";
 import { IMAGE_ACCEPT } from "../../glass/imageStore";
 import { shortcutLabelForCommand } from "../../keybindings";
-import { m } from "../../i18n/messages";
 import { isMacPlatform } from "../../lib/utils";
 import { primaryServerKeybindingsAtom } from "../../state/server";
 import { Button } from "../ui/button";
@@ -605,6 +604,7 @@ function FocusPointPicker({
 
 /** Runs an image task with the busy and error state the pickers show. */
 export function useImageTask() {
+  const gt = useGT();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const run = async (task: () => Promise<void>) => {
@@ -614,7 +614,7 @@ export function useImageTask() {
     try {
       await task();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : m(msg`Could not update the background.`));
+      setError(cause instanceof Error ? cause.message : gt`Could not update the background.`);
     }
     setBusy(false);
   };

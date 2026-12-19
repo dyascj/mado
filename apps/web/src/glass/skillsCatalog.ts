@@ -1,7 +1,7 @@
 import type { ServerProvider, ServerProviderSkill } from "@t3tools/contracts";
 import { msg } from "gt-react";
 
-import { m, type MessageResolver } from "../i18n/messages";
+import type { MessageResolver } from "../i18n/messages";
 
 export interface SkillCatalogEntry {
   readonly key: string;
@@ -147,7 +147,7 @@ interface GroupDraft {
  */
 export function groupSkills(
   entries: ReadonlyArray<SkillCatalogEntry>,
-  resolve: MessageResolver = m,
+  resolve: MessageResolver,
 ): SkillGroup[] {
   const groups = new Map<string, GroupDraft>();
   const add = (key: string, entry: SkillCatalogEntry, draft: Omit<GroupDraft, "entries">) => {

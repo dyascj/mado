@@ -78,8 +78,8 @@ export const SidebarChromeHeader = memo(function SidebarChromeHeader({
     >
       {backdropVariant ? <SidebarStageBackdrop variant={backdropVariant} /> : null}
       {/* Past the window controls: the sidebar toggle, then back and forward. In the sheet,
-          match the fixed control's inset and border compensation inside the safe area. */}
-      <div className="relative top-[calc(var(--workspace-controls-top)-env(safe-area-inset-top))] z-10 ml-[calc(var(--workspace-controls-left)+1px-env(safe-area-inset-left))] flex shrink-0 items-center gap-0.5 md:top-auto md:ml-[var(--workspace-controls-left)]">
+          match the fixed control's inset inside the safe area. */}
+      <div className="relative top-[calc(var(--workspace-controls-top)-env(safe-area-inset-top))] z-10 ml-[calc(var(--workspace-controls-left)-env(safe-area-inset-left))] flex shrink-0 items-center gap-0.5 md:top-auto md:ml-[var(--workspace-controls-left)]">
         <SidebarTrigger
           variant={backdropVariant ? "media-navigation" : "ghost"}
           className="relative top-auto translate-y-0"
